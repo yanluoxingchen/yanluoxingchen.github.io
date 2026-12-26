@@ -1,0 +1,101 @@
+# Pages CMS 配置
+# 只开放文章和导航页的编辑入口；首页、简历页和链接配置不在这里管理。
+
+media:
+  input: static/images
+  output: /images
+
+content:
+  - name: posts
+    label: 文章
+    type: collection
+    path: content/posts
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, categories, draft]
+      primary: title
+      sort: [date, title]
+      search: [title, tags, categories]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: date
+        label: 发布时间
+        type: date
+        required: true
+        options:
+          time: true
+          timezone: Asia/Shanghai
+          format: "yyyy-MM-dd'T'HH:mm:ss.SSSXXX"
+      - name: categories
+        label: 分类
+        type: string
+        list: true
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+      - name: image
+        label: 封面图
+        type: image
+        description: 可选。上传的图片会进入 `static/images`，并保存为 `/images/...` 路径。
+      - name: link
+        label: 原文链接
+        type: string
+        description: 可选。比如文章对应的微信公众号链接。
+      - name: draft
+        label: 草稿
+        type: boolean
+        default: false
+        description: 打开后，Hugo 构建时会跳过这篇文章。
+      - name: body
+        label: 正文
+        type: rich-text
+        options:
+          preserve: [hugo-shortcodes]
+
+  - name: navigation
+    label: 导航页
+    type: file
+    path: content/nav.md
+    operations: false
+    fields:
+      - name: title
+        label: 页面标题
+        type: string
+        required: true
+      - name: type
+        label: 页面类型（勿改）
+        type: string
+        hidden: true
+      - name: date
+        label: 日期
+        type: date
+        hidden: true
+      - name: groups
+        label: 导航分组
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: 分组名称
+            type: string
+            required: true
+          - name: links
+            label: 链接
+            type: object
+            list: true
+            fields:
+              - name: name
+                label: 显示名称
+                type: string
+                required: true
+              - name: url
+                label: 链接地址
+                type: string
+                required: true
