@@ -1,0 +1,80 @@
+{{ define "title" }}{{ .Title }} - {{ site.Title }}{{ end }}
+{{ define "main" }}
+  {{ $profile := site.Params.home.profile }}
+  {{ $profileTitle := $profile.title | default (site.Params.app.title | default "FXTWink") }}
+  {{ $avatar := $profile.avatarURL | default (site.Params.app.svgFavicon | default "images/FXTwink-LOGO.svg") }}
+  {{ $cats := .GetTerms "categories" }}
+  {{ $tags := .GetTerms "tags" }}
+
+  <main id="main-content" class="page-main post-page">
+    <div class="post-wrap">
+      <header class="post-hero">
+        <div class="post-hero-card">
+          <div class="post-hero-gradient" aria-hidden="true">
+            <span class="bubble bubble-1"></span>
+            <span class="bubble bubble-2"></span>
+            <span class="bubble bubble-3"></span>
+            <span class="bubble bubble-4"></span>
+          </div>
+          <div class="post-hero-content">
+            <div class="post-hero-eyebrow">
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+              <span aria-hidden="true">·</span>
+              <span>约 {{ .ReadingTime }} 分钟</span>
+            </div>
+            <h1 class="post-hero-title">{{ .Title }}</h1>
+            <div class="post-hero-author">
+              <img src="{{ $avatar | relURL }}" alt="" width="40" height="40">
+              <span>{{ $profileTitle }}</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="post-body-wrap">
+        <article class="custom-markdown post-content" id="post-content">
+          {{ .Content }}
+        </article>
+
+        {{ if or $cats $tags }}
+          <div class="post-taxonomies" aria-label="文章分类与标签">
+            {{ range $cats }}
+              <a class="tag-chip" href="{{ .RelPermalink }}"><span aria-hidden="true">#</span> {{ .LinkTitle }}</a>
+            {{ end }}
+            {{ range $tags }}
+              <a class="tag-chip" href="{{ .RelPermalink }}"><span aria-hidden="true">#</span> {{ .LinkTitle }}</a>
+            {{ end }}
+          </div>
+        {{ end }}
+
+        <div class="post-end" aria-hidden="true"><span>·</span><span>完</span><span>·</span></div>
+
+        {{ if or .PrevInSection .NextInSection }}
+          <nav class="post-pager" aria-label="相邻文章">
+            {{ with .PrevInSection }}
+              <a class="post-pager-link post-pager-prev" href="{{ .RelPermalink }}">
+                <span class="post-pager-dir">← 上一篇</span>
+                <span class="post-pager-title">{{ .Title }}</span>
+              </a>
+            {{ else }}
+              <span class="post-pager-link is-empty" aria-hidden="true"></span>
+            {{ end }}
+            {{ with .NextInSection }}
+              <a class="post-pager-link post-pager-next" href="{{ .RelPermalink }}">
+                <span class="post-pager-dir">下一篇 →</span>
+                <span class="post-pager-title">{{ .Title }}</span>
+              </a>
+            {{ else }}
+              <span class="post-pager-link is-empty" aria-hidden="true"></span>
+            {{ end }}
+          </nav>
+        {{ end }}
+
+        <div class="post-back">
+          <a href="{{ "/posts/" | relURL }}">← 返回全部文章</a>
+        </div>
+      </div>
+    </div>
+    {{ partial "post-toc.html" . }}
+  </main>
+{{ end }}

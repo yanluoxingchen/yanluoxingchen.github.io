@@ -1,0 +1,108 @@
+{{ define "title" }}博客 - {{ site.Title }}{{ end }}
+{{ define "main" }}
+  {{ $home := site.GetPage "/" }}
+  {{ $coverTitle := "" }}
+  {{ with $home }}{{ $coverTitle = .Title }}{{ end }}
+  {{ if not $coverTitle }}{{ $coverTitle = site.Params.tona.brand | default "FXTWink" }}{{ end }}
+  {{ $profile := site.Params.home.profile }}
+  {{ $profileTitle := $profile.title | default (site.Params.app.title | default "FXTWink") }}
+  {{ $avatar := $profile.avatarURL | default (site.Params.app.svgFavicon | default "images/FXTwink-LOGO.svg") }}
+  {{ $fallbackTagline := slice ($profile.subtitle | default "繁星闪耀，代码生花") }}
+  {{ $taglines := site.Params.tona.taglines | default $fallbackTagline }}
+  {{ $resume := site.GetPage "/resume" }}
+  {{ $nav := site.GetPage "/nav" }}
+  {{ $perPage := site.Params.home.posts.paginate | default 10 }}
+  {{ $paginator := .Paginate (.Pages.ByDate.Reverse) $perPage }}
+
+  <main id="main-content" class="page-main home-page">
+    <div class="home-wrap">
+      <section class="profile-cover" aria-label="站点封面">
+        <div class="cover-inner">
+          <canvas class="flickering-grid" aria-hidden="true"></canvas>
+          <h1 class="cover-title">{{ $coverTitle }}</h1>
+        </div>
+      </section>
+
+      <section class="profile-header" aria-label="个人资料">
+        <div class="avatar-cell">
+          <img class="profile-avatar" src="{{ $avatar | relURL }}" alt="{{ $profileTitle }} 的头像" width="160" height="160" fetchpriority="high">
+        </div>
+        <div class="profile-info">
+          <div class="profile-name-row">
+            <h2 class="profile-name">{{ $profileTitle }}</h2>
+            {{ partial "verified-badge.html" . }}
+          </div>
+          <div class="profile-tags-row">
+            <span class="flip-sentences" data-interval="{{ site.Params.tona.taglineInterval | default 2600 }}">
+              {{ range $i, $line := $taglines }}<span class="flip-sentence{{ if eq $i 0 }} is-active{{ end }}">{{ $line }}</span>{{ end }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {{ with $resume }}
+        {{ with .Params.bio }}
+          <div class="pattern-separator" aria-hidden="true"></div>
+          <section class="panel about-panel" aria-labelledby="about-title">
+            <header class="panel-header">
+              <h2 class="panel-title" id="about-title">关于我</h2>
+            </header>
+            <div class="panel-content about-content">
+              <ul>
+                {{ range split . "。" }}
+                  {{ with strings.TrimSpace . }}<li>{{ . }}。</li>{{ end }}
+                {{ end }}
+              </ul>
+            </div>
+          </section>
+        {{ end }}
+      {{ end }}
+
+      {{ with $nav }}
+        {{ with .Params.groups }}
+          {{ range . }}
+            <div class="pattern-separator" aria-hidden="true"></div>
+            {{ partial "link-group.html" . }}
+          {{ end }}
+        {{ end }}
+      {{ end }}
+
+      <div class="pattern-separator" aria-hidden="true"></div>
+      <section class="panel post-list-panel" aria-labelledby="latest-posts-title">
+        <header class="panel-header">
+          <h2 class="panel-title" id="latest-posts-title">最新博文</h2>
+        </header>
+        {{ if $paginator.Pages }}
+          <div class="panel-content post-list">
+            {{ partial "post-items.html" $paginator.Pages }}
+          </div>
+        {{ else }}
+          <div class="panel-content empty-state">这里还没有文章，敬请期待。</div>
+        {{ end }}
+      </section>
+
+      {{ if gt $paginator.TotalPages 1 }}
+        <nav class="pagination" aria-label="文章分页">
+          {{ if $paginator.HasPrev }}
+            <a class="pagination-link" href="{{ $paginator.Prev.URL }}" rel="prev">← 上一页</a>
+          {{ else }}
+            <span class="pagination-link is-disabled">← 上一页</span>
+          {{ end }}
+          <ul class="pagination-list">
+            {{ range $paginator.Pagers }}
+              <li>
+                <a class="pagination-number{{ if eq .PageNumber $paginator.PageNumber }} is-current{{ end }}" href="{{ .URL }}"{{ if eq .PageNumber $paginator.PageNumber }} aria-current="page"{{ end }}>{{ .PageNumber }}</a>
+              </li>
+            {{ end }}
+          </ul>
+          {{ if $paginator.HasNext }}
+            <a class="pagination-link" href="{{ $paginator.Next.URL }}" rel="next">下一页 →</a>
+          {{ else }}
+            <span class="pagination-link is-disabled">下一页 →</span>
+          {{ end }}
+        </nav>
+      {{ end }}
+      <div class="pattern-separator" aria-hidden="true"></div>
+    </div>
+  </main>
+{{ end }}

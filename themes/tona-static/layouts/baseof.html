@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale | default "zh-CN" }}" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{ block "title" . }}{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} - {{ site.Title }}{{ end }}{{ end }}</title>
+  {{- $description := .Description -}}
+  {{- if not $description -}}
+    {{- if .IsPage -}}
+      {{- $description = .Summary | plainify | truncate 160 -}}
+    {{- else -}}
+      {{- $description = site.Params.tona.description | default (printf "%s · %s" site.Title (site.Params.home.profile.subtitle | default "博客")) -}}
+    {{- end -}}
+  {{- end }}
+  <meta name="description" content="{{ $description }}">
+  <link rel="icon" href="{{ site.Params.app.svgFavicon | default "favicon.ico" | relURL }}">
+  {{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .RelPermalink }}">{{ end }}
+  <script>
+    (function () {
+      var theme = 'system';
+      try {
+        var forced = new URLSearchParams(location.search).get('theme');
+        if (forced === 'light' || forced === 'dark' || forced === 'system') {
+          theme = forced;
+          localStorage.setItem('theme', forced);
+        } else {
+          theme = localStorage.getItem('theme') || 'system';
+        }
+      } catch (e) {}
+      var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var root = document.documentElement;
+      root.classList.toggle('dark', dark);
+      root.classList.toggle('light', !dark);
+      root.dataset.theme = theme;
+      root.style.colorScheme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  {{ $css := resources.Get "css/tona.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  {{ block "head" . }}{{ end }}
+</head>
+<body class="tona-body{{ if and .IsPage (eq .Section "posts") }} is-post-page{{ end }}">
+  <a class="skip-link" href="#main-content">跳到正文</a>
+  <div class="site-shell">
+    {{ partial "top-nav.html" . }}
+    {{ block "main" . }}{{ end }}
+    {{ partial "footer.html" . }}
+  </div>
+  {{ partial "back-to-top.html" . }}
+  {{ $js := resources.Get "js/tona.js" | minify | fingerprint }}
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+</body>
+</html>

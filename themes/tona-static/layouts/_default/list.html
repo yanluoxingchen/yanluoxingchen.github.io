@@ -1,0 +1,23 @@
+{{ define "title" }}{{ .Title }} - {{ site.Title }}{{ end }}
+{{ define "main" }}
+  <main id="main-content" class="page-main subpage-page">
+    <div class="subpage-wrap">
+      <header class="subpage-hero">
+        <p class="subpage-eyebrow">ARCHIVE · 归档</p>
+        <h1 class="subpage-title">{{ .Title }}</h1>
+      </header>
+      <div class="pattern-separator" aria-hidden="true"></div>
+      <section class="panel post-list-panel">
+        {{ if .Pages }}
+          <div class="panel-content post-list">
+            {{ partial "post-items.html" (.Pages.ByDate.Reverse) }}
+          </div>
+        {{ else }}
+          <div class="panel-content empty-state">这里暂时还没有文章。</div>
+        {{ end }}
+      </section>
+      <div class="pattern-separator" aria-hidden="true"></div>
+      <div class="subpage-back"><a href="{{ "/posts/" | relURL }}">← 返回博客</a></div>
+    </div>
+  </main>
+{{ end }}

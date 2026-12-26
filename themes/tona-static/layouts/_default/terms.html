@@ -1,0 +1,30 @@
+{{ define "title" }}{{ $label := .Title }}{{ if eq .Data.Plural "categories" }}{{ $label = "分类" }}{{ else if eq .Data.Plural "tags" }}{{ $label = "标签" }}{{ end }}{{ $label }} - {{ site.Title }}{{ end }}
+{{ define "main" }}
+  {{ $label := .Data.Plural }}
+  {{ if eq .Data.Plural "categories" }}{{ $label = "分类" }}{{ end }}
+  {{ if eq .Data.Plural "tags" }}{{ $label = "标签" }}{{ end }}
+  <main id="main-content" class="page-main subpage-page">
+    <div class="subpage-wrap">
+      <header class="subpage-hero">
+        <p class="subpage-eyebrow">INDEX · 索引</p>
+        <h1 class="subpage-title">{{ $label }}</h1>
+        <p class="subpage-description">共 {{ len .Data.Terms }} 个{{ $label }}。每一篇记录，都是时间的注脚。</p>
+      </header>
+      <div class="pattern-separator" aria-hidden="true"></div>
+      <section class="panel">
+        <div class="panel-content taxonomy-cloud">
+          {{ range .Data.Terms.Alphabetical }}
+            <a class="taxonomy-chip" href="{{ .Page.RelPermalink }}">
+              <span class="taxonomy-chip-name"># {{ .Page.LinkTitle }}</span>
+              <span class="taxonomy-count">{{ .Count }}</span>
+            </a>
+          {{ else }}
+            <p class="empty-state">还没有{{ $label }}。</p>
+          {{ end }}
+        </div>
+      </section>
+      <div class="pattern-separator" aria-hidden="true"></div>
+      <div class="subpage-back"><a href="{{ "/posts/" | relURL }}">← 返回博客</a></div>
+    </div>
+  </main>
+{{ end }}

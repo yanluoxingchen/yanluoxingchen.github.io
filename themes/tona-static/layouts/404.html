@@ -1,0 +1,18 @@
+{{ define "title" }}页面未找到 - {{ site.Title }}{{ end }}
+{{ define "main" }}
+  <main id="main-content" class="page-main subpage-page">
+    <div class="subpage-wrap">
+      <header class="subpage-hero not-found-hero">
+        <p class="subpage-eyebrow">404 · NOT FOUND</p>
+        <h1 class="subpage-title">这一页，藏进了星海。</h1>
+        <p class="subpage-description">你访问的地址不存在，或者这篇文章已经被移走。</p>
+      </header>
+      <div class="pattern-separator" aria-hidden="true"></div>
+      <div class="not-found-actions">
+        <a class="pill-button" href="{{ "/posts/" | relURL }}">回到博客</a>
+        <a class="pill-button pill-button--ghost" href="{{ "/" | relURL }}">回到首页</a>
+      </div>
+      <div class="pattern-separator" aria-hidden="true"></div>
+    </div>
+  </main>
+{{ end }}

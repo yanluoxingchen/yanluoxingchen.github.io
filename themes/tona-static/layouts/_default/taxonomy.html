@@ -1,0 +1,30 @@
+{{ define "title" }}{{ .Title }} - {{ site.Title }}{{ end }}
+{{ define "main" }}
+  {{ $label := .Data.Plural }}
+  {{ if eq .Data.Plural "categories" }}{{ $label = "分类" }}{{ end }}
+  {{ if eq .Data.Plural "tags" }}{{ $label = "标签" }}{{ end }}
+  <main id="main-content" class="page-main subpage-page">
+    <div class="subpage-wrap">
+      <header class="subpage-hero">
+        <p class="subpage-eyebrow">{{ $label }} · ARCHIVE</p>
+        <h1 class="subpage-title"><span class="subpage-hash">#</span> {{ .Title }}</h1>
+        <p class="subpage-description">共 {{ len .Pages }} 篇文章，按时间从新到旧排列。</p>
+      </header>
+      <div class="pattern-separator" aria-hidden="true"></div>
+      <section class="panel post-list-panel">
+        {{ if .Pages }}
+          <div class="panel-content post-list">
+            {{ partial "post-items.html" (.Pages.ByDate.Reverse) }}
+          </div>
+        {{ else }}
+          <div class="panel-content empty-state">这个{{ $label }}下暂时还没有文章。</div>
+        {{ end }}
+      </section>
+      <div class="pattern-separator" aria-hidden="true"></div>
+      <div class="subpage-back">
+        <a href="{{ "/categories/" | relURL }}">← 全部分类</a>
+        {{ if eq .Data.Plural "tags" }}<a href="{{ "/tags/" | relURL }}">全部标签 →</a>{{ end }}
+      </div>
+    </div>
+  </main>
+{{ end }}

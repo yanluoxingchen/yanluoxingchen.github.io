@@ -1,0 +1,13 @@
+{{ if .TableOfContents }}
+<aside class="post-toc" id="post-toc" aria-label="文章目录">
+  <div class="toc-card">
+    <div class="toc-card-head">
+      <span>目录</span>
+      <span class="toc-progress-text">0%</span>
+    </div>
+    <div class="toc-links">{{ .TableOfContents }}</div>
+    <button type="button" class="toc-top">回到顶部 <span aria-hidden="true">↑</span></button>
+  </div>
+  <div class="toc-rail" aria-label="目录导航"></div>
+</aside>
+{{ end }}

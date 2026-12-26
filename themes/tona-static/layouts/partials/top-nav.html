@@ -1,0 +1,15 @@
+<header class="top-nav{{ if and .IsPage (eq .Section "posts") }} top-nav--wide{{ end }}" id="top-nav">
+  <nav class="top-nav-inner" aria-label="主导航">
+    {{ range site.Menus.main.ByWeight }}
+      {{ $active := or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) }}
+      {{ if not $active }}
+        {{ if eq .URL "/" }}
+          {{ $active = $.IsHome }}
+        {{ else if strings.HasPrefix $.RelPermalink .URL }}
+          {{ $active = true }}
+        {{ end }}
+      {{ end }}
+      <a class="nav-link{{ if $active }} is-active{{ end }}" href="{{ .URL }}"{{ if $active }} aria-current="page"{{ end }}>{{ .Name }}</a>
+    {{ end }}
+  </nav>
+</header>

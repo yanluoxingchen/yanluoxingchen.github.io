@@ -1,0 +1,14 @@
+{{ range . }}
+<a class="post-item" href="{{ .RelPermalink }}">
+  <h3 class="post-item-title">{{ .Title }}</h3>
+  <div class="post-item-meta">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+    {{ with .Params.categories }}
+      <span class="meta-divider" aria-hidden="true"></span>
+      <span>{{ delimit . " · " }}</span>
+    {{ end }}
+    <span class="meta-divider" aria-hidden="true"></span>
+    <span>约 {{ .ReadingTime }} 分钟</span>
+  </div>
+</a>
+{{ end }}

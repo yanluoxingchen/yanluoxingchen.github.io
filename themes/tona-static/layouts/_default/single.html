@@ -1,0 +1,17 @@
+{{ define "title" }}{{ .Title }} - {{ site.Title }}{{ end }}
+{{ define "main" }}
+  <main id="main-content" class="page-main subpage-page">
+    <div class="subpage-wrap">
+      <header class="subpage-hero">
+        <h1 class="subpage-title">{{ .Title }}</h1>
+        {{ if not .Date.IsZero }}<p class="subpage-description">{{ .Date.Format "2006.01.02" }}</p>{{ end }}
+      </header>
+      <div class="pattern-separator" aria-hidden="true"></div>
+      <div class="post-body-wrap post-body-wrap--plain">
+        <article class="custom-markdown post-content">{{ .Content }}</article>
+      </div>
+      <div class="pattern-separator" aria-hidden="true"></div>
+      <div class="subpage-back"><a href="{{ "/posts/" | relURL }}">← 返回博客</a></div>
+    </div>
+  </main>
+{{ end }}

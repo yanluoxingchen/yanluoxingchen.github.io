@@ -1,0 +1,28 @@
+{{ $wide := and .IsPage (eq .Section "posts") }}
+{{ $since := site.Params.footer.since | default now.Year }}
+<footer class="site-footer">
+  <div class="footer-inner{{ if $wide }} footer-inner--wide{{ end }}">
+    <p>© {{ if eq $since now.Year }}{{ now.Year }}{{ else }}{{ $since }}–{{ now.Year }}{{ end }} {{ site.Params.tona.brand | default "FXTWink" }} · Built with <a href="https://gohugo.io" target="_blank" rel="noopener noreferrer">Hugo</a> &amp; <a href="https://pages.github.com" target="_blank" rel="noopener noreferrer">GitHub Pages</a>.</p>
+    <p>Design inspired by <a href="https://github.com/guangzan/tona" target="_blank" rel="noopener noreferrer">Tona</a> by Zane.</p>
+  </div>
+  <div class="footer-controls-wrap">
+    <div class="footer-controls">
+      <div class="theme-toggle" role="group" aria-label="外观设置">
+        <button type="button" class="theme-btn" data-theme-option="system" aria-label="跟随系统" title="跟随系统" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </button>
+        <button type="button" class="theme-btn" data-theme-option="light" aria-label="浅色外观" title="浅色外观" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="theme-btn" data-theme-option="dark" aria-label="深色外观" title="深色外观" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+      <span class="footer-divider" aria-hidden="true"></span>
+      <a class="rss-link" href="{{ with site.Home.OutputFormats.Get "rss" }}{{ .RelPermalink }}{{ else }}{{ "index.xml" | relURL }}{{ end }}" aria-label="RSS 订阅" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="footer-spacer" aria-hidden="true"></div>
+</footer>

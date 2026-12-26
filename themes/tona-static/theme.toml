@@ -1,0 +1,15 @@
+name = "Tona Static"
+license = "MIT"
+description = "A static Hugo port inspired by the Tona shadcn theme for CNBlogs."
+min_version = "0.146.0"
+
+[author]
+  name = "FXTWink"
+
+[original]
+  name = "Tona shadcn"
+  homepage = "https://github.com/guangzan/tona"
+
+[module]
+  [module.hugoVersion]
+    min = "0.146.0"

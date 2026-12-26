@@ -1,7 +1,7 @@
 baseURL = 'https://www.fxtwink.com/'
-languageCode = 'zh-CN'
+locale = 'zh-CN'
 title = 'FXTWink - 繁星闪耀'
-theme = 'FixIt'
+theme = 'tona-static'
 enableEmoji = true
 hasCJKLanguage = true
 summaryLength = 70
@@ -11,8 +11,18 @@ summaryLength = 70
     [markup.goldmark.renderer]
       unsafe = true
       hardWraps = true
+  [markup.tableOfContents]
+    startLevel = 1
+    endLevel = 6
+    ordered = false
 
 [params]
+  # Tona Static 主题（视觉语言来自 https://github.com/guangzan/tona）
+  [params.tona]
+    brand = 'FXTWink'
+    description = 'FXTWink 的个人博客：记录硬件设计、调试笔记与生活杂谈。'
+    taglines = ['繁星闪耀，代码生花', '硬件设计 · 调试笔记 · 生活杂谈']
+    taglineInterval = 2600
   # 作者
   [params.author]
     name = 'WZU'
@@ -82,3 +92,15 @@ summaryLength = 70
     name = '博客'
     url = '/posts/'
     weight = 2
+  [[menu.main]]
+    name = '简历'
+    url = '/resume/'
+    weight = 3
+  [[menu.main]]
+    name = '导航'
+    url = '/nav/'
+    weight = 4
+  [[menu.main]]
+    name = '后台'
+    url = '/admin/'
+    weight = 5
