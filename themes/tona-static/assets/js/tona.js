@@ -228,6 +228,69 @@
   }
 
   /* ---------------------------------------------------------------------
+     Hyper text cover title: decode the original characters once on load
+     (and again on hover), after Tona's HyperText component.
+     --------------------------------------------------------------------- */
+
+  function initHyperText() {
+    var targets = document.querySelectorAll('[data-hypertext]');
+    if (!targets.length) return;
+
+    var letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    var duration = 800;
+
+    targets.forEach(function (target) {
+      var chars = Array.prototype.slice.call(target.querySelectorAll('.cover-char')).filter(function (span) {
+        return !span.classList.contains('cover-char--space');
+      });
+      if (!chars.length) return;
+
+      var originals = chars.map(function (span) {
+        return span.textContent;
+      });
+      var frame = null;
+      var startedAt = 0;
+
+      function stop() {
+        if (frame !== null) {
+          window.cancelAnimationFrame(frame);
+          frame = null;
+        }
+      }
+
+      function draw(now) {
+        if (!startedAt) startedAt = now;
+        var progress = Math.min((now - startedAt) / duration, 1);
+        var decoded = progress * chars.length;
+
+        chars.forEach(function (span, index) {
+          if (progress >= 1 || index < decoded) {
+            span.textContent = originals[index];
+          } else {
+            span.textContent = letters.charAt(Math.floor(Math.random() * letters.length));
+          }
+        });
+
+        if (progress < 1) {
+          frame = window.requestAnimationFrame(draw);
+        } else {
+          frame = null;
+        }
+      }
+
+      function start() {
+        if (reduceMotion()) return;
+        stop();
+        startedAt = 0;
+        frame = window.requestAnimationFrame(draw);
+      }
+
+      target.addEventListener('mouseenter', start);
+      start();
+    });
+  }
+
+  /* ---------------------------------------------------------------------
      Flickering grid on the cover (after Tona / Magic UI)
      --------------------------------------------------------------------- */
 
@@ -394,6 +457,7 @@
   initTheme();
   initScrollUI();
   initFlipSentences();
+  initHyperText();
   initFlickeringGrid();
   initCodeCopy();
 })();

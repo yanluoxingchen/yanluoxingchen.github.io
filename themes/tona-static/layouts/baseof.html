@@ -38,6 +38,9 @@
   </script>
   {{ $css := resources.Get "css/tona.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  {{ with site.Params.tona.music }}{{ with .audio }}
+  <link rel="stylesheet" href="{{ "vendor/aplayer/APlayer.min.css" | relURL }}">
+  {{ end }}{{ end }}
   {{ block "head" . }}{{ end }}
 </head>
 <body class="tona-body{{ if and .IsPage (eq .Section "posts") }} is-post-page{{ end }}">
@@ -50,5 +53,11 @@
   {{ partial "back-to-top.html" . }}
   {{ $js := resources.Get "js/tona.js" | minify | fingerprint }}
   <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+  {{ with site.Params.tona.music }}{{ with .audio }}
+  <script type="application/json" id="tona-music-config">{{ site.Params.tona.music | jsonify | safeJS }}</script>
+  <script src="{{ "vendor/aplayer/APlayer.min.js" | relURL }}" defer></script>
+  {{ $musicJs := resources.Get "js/tona-music.js" | minify | fingerprint }}
+  <script src="{{ $musicJs.RelPermalink }}" integrity="{{ $musicJs.Data.Integrity }}" defer></script>
+  {{ end }}{{ end }}
 </body>
 </html>

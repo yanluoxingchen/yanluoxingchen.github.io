@@ -1,0 +1,23 @@
+<section class="panel tools-panel" aria-labelledby="tools-title-{{ .name | urlize }}">
+  <header class="panel-header">
+    <h2 class="panel-title" id="tools-title-{{ .name | urlize }}">{{ .name }}</h2>
+  </header>
+  <div class="panel-content tools-content">
+    <ul class="tool-list" aria-label="{{ .name }}">
+      {{- range .items }}
+        {{- $dark := .dark_icon | default .light_icon }}
+        <li class="tool-item">
+          <a class="tool-link" href="{{ .href }}" target="_blank" rel="noopener noreferrer" aria-label="{{ .title }}">
+            {{- with .light_icon }}
+              <img class="tool-icon tool-icon-light" src="{{ . | relURL }}" alt="" width="32" height="32" loading="eager" decoding="async">
+            {{- end }}
+            {{- with $dark }}
+              <img class="tool-icon tool-icon-dark" src="{{ . | relURL }}" alt="" width="32" height="32" loading="eager" decoding="async">
+            {{- end }}
+            <span class="tool-tip" aria-hidden="true">{{ .title }}</span>
+          </a>
+        </li>
+      {{- end }}
+    </ul>
+  </div>
+</section>

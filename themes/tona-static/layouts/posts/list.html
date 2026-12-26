@@ -5,12 +5,11 @@
   {{ with $home }}{{ $coverTitle = .Title }}{{ end }}
   {{ if not $coverTitle }}{{ $coverTitle = site.Params.tona.brand | default "FXTWink" }}{{ end }}
   {{ $profile := site.Params.home.profile }}
+  {{ $tona := site.Params.tona }}
   {{ $profileTitle := $profile.title | default (site.Params.app.title | default "FXTWink") }}
-  {{ $avatar := $profile.avatarURL | default (site.Params.app.svgFavicon | default "images/FXTwink-LOGO.svg") }}
+  {{ $avatar := $tona.avatar | default $profile.avatarURL | default (site.Params.app.svgFavicon | default "images/FXTwink-LOGO.svg") }}
   {{ $fallbackTagline := slice ($profile.subtitle | default "繁星闪耀，代码生花") }}
-  {{ $taglines := site.Params.tona.taglines | default $fallbackTagline }}
-  {{ $resume := site.GetPage "/resume" }}
-  {{ $nav := site.GetPage "/nav" }}
+  {{ $taglines := $tona.taglines | default $fallbackTagline }}
   {{ $perPage := site.Params.home.posts.paginate | default 10 }}
   {{ $paginator := .Paginate (.Pages.ByDate.Reverse) $perPage }}
 
@@ -19,15 +18,22 @@
       <section class="profile-cover" aria-label="站点封面">
         <div class="cover-inner">
           <canvas class="flickering-grid" aria-hidden="true"></canvas>
-          <h1 class="cover-title">{{ $coverTitle }}</h1>
+          <h1 class="cover-title" aria-label="{{ $coverTitle }}" data-hypertext>
+            {{- range (split $coverTitle "") -}}
+              <span class="cover-char{{ if eq . " " }} cover-char--space{{ end }}" aria-hidden="true">{{ . }}</span>
+            {{- end -}}
+          </h1>
         </div>
       </section>
 
       <section class="profile-header" aria-label="个人资料">
         <div class="avatar-cell">
-          <img class="profile-avatar" src="{{ $avatar | relURL }}" alt="{{ $profileTitle }} 的头像" width="160" height="160" fetchpriority="high">
+          <img class="profile-avatar" src="{{ $avatar | relURL }}" alt="{{ $profileTitle }} 的头像" width="128" height="128" fetchpriority="high">
         </div>
         <div class="profile-info">
+          <div class="profile-snippet-row" aria-hidden="true">
+            <div class="profile-snippet">text-3xl <span class="snippet-light">text-zinc-950</span><span class="snippet-dark">text-zinc-50</span> font-medium</div>
+          </div>
           <div class="profile-name-row">
             <h2 class="profile-name">{{ $profileTitle }}</h2>
             {{ partial "verified-badge.html" . }}
@@ -40,30 +46,25 @@
         </div>
       </section>
 
-      {{ with $resume }}
-        {{ with .Params.bio }}
-          <div class="pattern-separator" aria-hidden="true"></div>
-          <section class="panel about-panel" aria-labelledby="about-title">
-            <header class="panel-header">
-              <h2 class="panel-title" id="about-title">关于我</h2>
-            </header>
-            <div class="panel-content about-content">
-              <ul>
-                {{ range split . "。" }}
-                  {{ with strings.TrimSpace . }}<li>{{ . }}。</li>{{ end }}
-                {{ end }}
-              </ul>
-            </div>
-          </section>
-        {{ end }}
+      {{ with $tona.bio }}
+        <div class="pattern-separator" aria-hidden="true"></div>
+        <section class="panel about-panel" aria-labelledby="about-title">
+          <header class="panel-header">
+            <h2 class="panel-title" id="about-title">关于我</h2>
+          </header>
+          <div class="panel-content about-content">
+            <ul>
+              {{ range . }}<li>{{ . }}</li>{{ end }}
+            </ul>
+          </div>
+        </section>
       {{ end }}
 
-      {{ with $nav }}
-        {{ with .Params.groups }}
-          {{ range . }}
-            <div class="pattern-separator" aria-hidden="true"></div>
-            {{ partial "link-group.html" . }}
-          {{ end }}
+      {{ with $tona.item_groups }}
+        <div class="pattern-separator" aria-hidden="true"></div>
+        {{ range $index, $group := . }}
+          {{ if $index }}<div class="pattern-separator" aria-hidden="true"></div>{{ end }}
+          {{ partial "tona-tools.html" $group }}
         {{ end }}
       {{ end }}
 

@@ -21,8 +21,59 @@ summaryLength = 70
   [params.tona]
     brand = 'FXTWink'
     description = 'FXTWink 的个人博客：记录硬件设计、调试笔记与生活杂谈。'
-    taglines = ['繁星闪耀，代码生花', '硬件设计 · 调试笔记 · 生活杂谈']
-    taglineInterval = 2600
+    avatar = '/images/tona-avatar.png'
+    taglines = ['用良知驾驭我们之所学，而不因所学蒙蔽了良知']
+    bio = [
+      '硬件工程师，调电路、画板子、调固件。',
+      '平时用 Altium / 立创EDA 出图，STM32 / ESP32 做嵌入式。',
+      '这里记录设计笔记、调试踩坑和一点读书所得。',
+    ]
+    # 首页“常用工具”：由 tona-geek/shadcn 的 window.opts 移植；只保留图标。
+    [[params.tona.item_groups]]
+      name = '常用工具'
+      [[params.tona.item_groups.items]]
+        title = 'Altium'
+        href = 'https://www.altium.com/'
+        light_icon = '/icons/tools/altium-light.svg'
+        dark_icon = '/icons/tools/altium-dark.svg'
+      [[params.tona.item_groups.items]]
+        title = 'KiCad'
+        href = 'https://www.kicad.org/'
+        light_icon = '/icons/tools/kicad.svg'
+      [[params.tona.item_groups.items]]
+        title = '立创EDA'
+        href = 'https://lceda.cn/'
+        light_icon = '/icons/tools/easyeda.svg'
+      [[params.tona.item_groups.items]]
+        title = 'STM32'
+        href = 'https://www.st.com/en/microcontrollers-microprocessors/stm32-32-bit-arm-cortex-mcus.html'
+        light_icon = '/icons/tools/stmicroelectronics.svg'
+        dark_icon = '/icons/tools/stmicroelectronics-dark.svg'
+      [[params.tona.item_groups.items]]
+        title = 'ESP32'
+        href = 'https://www.espressif.com/'
+        light_icon = '/icons/tools/espressif.svg'
+      [[params.tona.item_groups.items]]
+        title = 'GitHub'
+        href = 'https://github.com/'
+        light_icon = '/icons/tools/github.svg'
+        dark_icon = '/icons/tools/github-dark.svg'
+    # 固定左下角音乐播放器（来自 tona-geek/shadcn 的页脚实现）。
+    [params.tona.music]
+      volume = 0.4
+      autoplay = true
+      order = 'random'
+      loop = 'all'
+      [[params.tona.music.audio]]
+        name = '一生何求'
+        artist = '阿梨粤'
+        url = '/audio/yishengheqiu-96k.mp3'
+        cover = '/images/music/cover-yishengheqiu.jpg'
+      [[params.tona.music.audio]]
+        name = '深蓝'
+        artist = '陈婧霏'
+        url = '/audio/shenlan-96k.mp3'
+        cover = '/images/music/cover-shenlan.jpg'
   # 作者
   [params.author]
     name = 'WZU'
@@ -75,7 +126,7 @@ summaryLength = 70
 [params.home]
   [params.home.profile]
     enable = true
-    avatarURL = "/images/FXTwink-LOGO.svg"
+    avatarURL = "/images/tona-avatar.png"
     title = "FXTWink"
     subtitle = "繁星闪耀，代码生花"
     typeit = true
