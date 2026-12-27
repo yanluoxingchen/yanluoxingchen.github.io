@@ -1,394 +1,1256 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ .Title }}</title>
-<link rel="icon" href="{{ "/images/FXTwink-LOGO.svg" | relURL }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ .Params.name }} · 简历</title>
+<link rel="icon" href="{{ "images/FXTwink-LOGO.svg" | relURL }}">
+<link rel="stylesheet" href="{{ "css/resume.css" | relURL }}">
+<script src="{{ "js/resume.js" | relURL }}" defer></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    color-scheme: light dark;
+    --desk: #e7e8ea;
+    --desk-dot: rgba(15, 23, 42, 0.10);
+    --desk-ink: #141518;
+    --desk-muted: #63676d;
+    --bar-line: rgba(15, 23, 42, 0.17);
+    --bar-button: #111214;
+    --bar-button-text: #ffffff;
+  }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    background: radial-gradient(ellipse at 50% 60%, #101528 0%, #0a0d18 55%, #05070d 100%);
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
-  .page-wrapper { min-height: 100vh; padding: 20px 0; }
-
-  .print-btn { display: flex; justify-content: center; gap: 10px; margin-bottom: 14px; color: #a5a5b0; }
-  .print-btn button {
-    padding: 8px 22px;
-    background: rgba(141, 184, 255, 0.12);
-    color: #cfe0ff;
-    border: 1px solid rgba(141, 184, 255, 0.45);
-    font-size: 13px; cursor: pointer; border-radius: 3px;
-    transition: background-color .3s, border-color .3s, color .3s;
-  }
-  .print-btn button:hover { background: rgba(141, 184, 255, 0.22); border-color: #8db8ff; color: #8db8ff; }
-  .print-btn .home-btn { background: rgba(255, 255, 255, 0.05); color: #a5a5b0; border-color: rgba(255, 255, 255, 0.18); }
-  .print-btn .home-btn:hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(141, 184, 255, 0.5); color: #8db8ff; }
-
-  .a4-page {
-    width: 210mm; height: 297mm; margin: 0 auto;
-    background: #fff; box-shadow: 0 0 16px rgba(0,0,0,0.12);
-    overflow: hidden; display: flex;
-    flex-direction: row-reverse;
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--desk);
+    color: var(--desk-ink);
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  /* ===== Left Sidebar ===== */
-  .sidebar {
-    width: 66mm; min-width: 66mm; background: #f0f0f0;
-    display: flex; flex-direction: column;
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(var(--desk-dot) 0.8px, transparent 0.9px);
+    background-size: 15px 15px;
   }
 
-  /* Blue name block */
-  .name-block {
-    background: #567392; color: #fff;
-    padding: 30px 14px 30px; text-align: center;
-  }
-  .name-block h1 {
-    font-size: 22px; font-weight: 700; letter-spacing: 6px; margin-bottom: 6px;
-    text-align: center;
-  }
-  .name-block p { font-size: 13px; opacity: 0.9; }
+  /* ---------- Preview chrome (screen only) ---------- */
 
-  /* Contact info */
-  .contact-section { padding: 18px 14px; }
-  .contact-row {
-    display: flex; align-items: center; gap: 10px;
-    margin-bottom: 12px; font-size: 12px; color: #333;
-  }
-  .icon-circle {
-    width: 28px; height: 28px; min-width: 28px;
-    background: #4a85c5; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .icon-circle svg { width: 14px; height: 14px; color: #fff; }
-
-  /* Skills */
-  .skill-section { padding: 0 14px 14px; }
-  .skill-label {
-    font-size: 13px; font-weight: 700; color: #333;
-    margin-bottom: 10px; letter-spacing: 1px;
-  }
-  .skill-row {
-    display: flex; align-items: center; gap: 8px;
-    margin-bottom: 8px; font-size: 11px; color: #444;
-  }
-  .skill-bar-wrap {
-    flex: 1; height: 6px; background: #d0d0d0; border-radius: 3px; overflow: hidden;
-  }
-  .skill-bar-fill {
-    height: 100%; background: #4a85c5; border-radius: 3px;
+  .preview-bar {
+    width: min(210mm, calc(100% - 32px));
+    margin: 20px auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
   }
 
-  /* QR Code */
-  .qrcode-section { margin-top: auto; padding: 14px; }
-  .qrcode-box {
-    width: 110px; height: 110px; background: #fff;
-    margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;
-    border: 1px solid #ddd; overflow: hidden;
+  .preview-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+    font-size: 13px;
   }
-  .qrcode-box img { width: 100%; height: 100%; object-fit: cover; }
-  .qrcode-tip { font-size: 10px; color: #666; text-align: center; }
 
-  /* ===== Main Content ===== */
-  .main { flex: 1; padding: 22px 20px; }
-
-  .main-section { margin-bottom: 16px; }
-
-  .section-header {
-    display: flex; align-items: center; gap: 10px;
-    margin-bottom: 10px; padding-bottom: 6px;
-    border-bottom: 1.5px solid #4a85c5;
+  .preview-brand img {
+    width: 25px;
+    height: 25px;
+    padding: 3px;
+    border: 1px solid var(--bar-line);
+    border-radius: 50%;
+    background: #ffffff;
+    object-fit: contain;
   }
-  .section-icon {
-    width: 32px; height: 32px; min-width: 32px;
-    background: #4a85c5; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
+
+  .preview-brand strong {
+    font-family: "Bahnschrift", "Segoe UI", sans-serif;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
   }
-  .section-icon svg { width: 16px; height: 16px; color: #fff; }
+
+  .preview-brand .bar-divider {
+    width: 1px;
+    height: 13px;
+    background: var(--bar-line);
+  }
+
+  .preview-brand .bar-caption {
+    color: var(--desk-muted);
+  }
+
+  .preview-brand .bar-edition {
+    padding: 2px 7px;
+    border: 1px solid var(--bar-line);
+    border-radius: 2px;
+    color: var(--desk-muted);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .preview-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .preview-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--desk-muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .preview-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--desk-ink);
+    border-radius: 50%;
+  }
+
+  .print-button {
+    appearance: none;
+    min-height: 36px;
+    padding: 0 17px;
+    border: 1px solid var(--bar-button);
+    border-radius: 3px;
+    background: var(--bar-button);
+    color: var(--bar-button-text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  .print-button:hover {
+    opacity: 0.86;
+    transform: translateY(-1px);
+  }
+
+  .print-button:focus-visible {
+    outline: 2px solid var(--bar-button);
+    outline-offset: 3px;
+  }
+
+  /* ============================================================
+     A4 — adapted from FlowCV's Onyx Column template
+     ============================================================ */
+
+  .sheet {
+    --ink: #080808;
+    --copy: #303030;
+    --soft: #414141;
+    --track: #dcdcdc;
+
+    display: grid;
+    grid-template-columns: 56mm minmax(0, 1fr);
+    grid-template-areas:
+      "identity ."
+      "side content";
+    column-gap: 6mm;
+    row-gap: 6.3mm;
+    align-items: start;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 38px;
+    padding: 15mm 9mm 10mm 15mm;
+    overflow-wrap: anywhere;
+    border: 1px solid rgba(0, 0, 0, 0.20);
+    border-radius: 0;
+    background: #ffffff;
+    color: var(--ink);
+    box-shadow: 0 28px 72px rgba(20, 22, 26, 0.17), 0 4px 10px rgba(20, 22, 26, 0.07);
+    color-scheme: light;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 8.8pt;
+    line-height: 1.46;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sheet h1,
+  .sheet h2,
+  .sheet h3,
+  .sheet p,
+  .sheet ul {
+    margin: 0;
+  }
+
+  .sheet ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .sheet a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .nowrap { white-space: nowrap; }
+
+  .identity { grid-area: identity; }
+  .side { grid-area: side; }
+  .content { grid-area: content; }
+
+  /* ---------- Identity block ---------- */
+
+  .name {
+    color: #050505;
+    font-size: 45pt;
+    font-weight: 900;
+    line-height: 1.04;
+    letter-spacing: 0.02em;
+  }
+
+  .role {
+    margin-top: 1.7mm;
+    color: #111111;
+    font-size: 12.4pt;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+  }
+
+  .identity-meta {
+    margin-top: 1.1mm;
+    color: #3a3a3a;
+    font-size: 9.2pt;
+    line-height: 1.4;
+  }
+
+  /* ---------- Section headings: bold type + short black bar ---------- */
+
   .section-title {
-    font-size: 15px; font-weight: 700; color: #4a85c5; letter-spacing: 1px;
+    color: #050505;
+    font-size: 14.2pt;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.06em;
   }
 
-  .intro-text {
-    font-size: 12px; color: #444; line-height: 1.8; text-align: justify;
+  .section-title::after {
+    content: "";
+    display: block;
+    width: 17.6mm;
+    height: 1.65mm;
+    margin-top: 1.4mm;
+    background: #050505;
   }
 
-  .exp-item { margin-bottom: 12px; }
-  .exp-top {
-    display: flex; align-items: baseline; gap: 6px;
-    margin-bottom: 2px;
-  }
-  .exp-role { font-size: 13px; font-weight: 700; color: #222; }
-  .exp-date { font-size: 13px; font-weight: 700; color: #222; }
-  .exp-location { font-size: 13px; font-weight: 700; color: #222; }
-  .exp-sep { font-size: 13px; color: #888; }
-  .exp-company { font-size: 11px; color: #555; font-weight: 600; margin-bottom: 3px; }
-  .exp-list {
-    list-style: disc; padding-left: 16px;
-    font-size: 11.5px; color: #444; line-height: 1.7;
-  }
-  .exp-list li { margin-bottom: 1px; }
-
-  .proj-item { margin-bottom: 10px; }
-  .proj-name { font-size: 13px; font-weight: 700; color: #222; margin-bottom: 2px; }
-  .proj-tech { font-size: 10.5px; color: #888; margin-bottom: 2px; }
-  .proj-desc { font-size: 11.5px; color: #444; line-height: 1.7; }
-
-  .honor-grid {
-    display: flex; flex-direction: column;
-    gap: 5px;
-  }
-  .honor-item {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 11.5px; color: #444;
-  }
-  .honor-dot {
-    width: 6px; height: 6px; background: #4a85c5;
-    border-radius: 50%; flex-shrink: 0;
+  .section-body {
+    margin-top: 3.25mm;
   }
 
-  /* Print */
+  .side .section + .section { margin-top: 7.1mm; }
+  .content .section + .section { margin-top: 6.35mm; }
+
+  /* ---------- Left column ---------- */
+
+  .info-list {
+    display: grid;
+    gap: 1.55mm;
+  }
+
+  .info-label {
+    color: #080808;
+    font-size: 9.35pt;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.04em;
+  }
+
+  .info-value {
+    color: var(--copy);
+    font-size: 9.15pt;
+    line-height: 1.4;
+  }
+
+  .info-value a:hover { text-decoration: underline; }
+
+  .skill-list {
+    display: grid;
+    gap: 2.25mm;
+  }
+
+  .skill-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3mm;
+    color: #202020;
+    font-size: 9.35pt;
+    line-height: 1.3;
+  }
+
+  .skill-bar {
+    flex: none;
+    width: 24mm;
+    height: 1.3mm;
+    overflow: hidden;
+    border-radius: 0.15mm;
+    background: var(--track);
+  }
+
+  .skill-bar i {
+    display: block;
+    width: var(--level);
+    height: 100%;
+    background: #0a0a0a;
+  }
+
+  .target-primary {
+    color: #0b0b0b;
+    font-size: 10.3pt;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .target-roles {
+    margin-top: 0.45mm;
+    color: var(--copy);
+    font-size: 9.1pt;
+    line-height: 1.55;
+  }
+
+  .target-meta {
+    margin-top: 1.2mm;
+    color: #303030;
+    font-size: 9pt;
+    line-height: 1.55;
+  }
+
+  .target-meta strong {
+    color: #111111;
+    font-weight: 650;
+  }
+
+  .honor-list {
+    display: grid;
+    gap: 1.45mm;
+    color: #2b2b2b;
+    font-size: 8.75pt;
+    line-height: 1.48;
+  }
+
+  .honor-list li {
+    position: relative;
+    padding-left: 3.3mm;
+  }
+
+  .honor-list li::before {
+    content: "";
+    position: absolute;
+    left: 0.25mm;
+    top: 0.58em;
+    width: 1.15mm;
+    height: 1.15mm;
+    border-radius: 50%;
+    background: #090909;
+  }
+
+  /* ---------- Online resume QR ---------- */
+
+  .resume-qr {
+    display: flex;
+    align-items: center;
+    gap: 3.2mm;
+    margin-top: 6.3mm;
+    padding-top: 3.8mm;
+    border-top: 0.25mm solid #0a0a0a;
+  }
+
+  .resume-qr img {
+    display: block;
+    flex: none;
+    width: 22mm;
+    height: 22mm;
+  }
+
+  .qr-copy {
+    min-width: 0;
+  }
+
+  .qr-title {
+    color: #080808;
+    font-size: 9.6pt;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+  }
+
+  .qr-caption {
+    margin-top: 1mm;
+    color: #404040;
+    font-size: 8pt;
+    line-height: 1.45;
+  }
+
+  .qr-link {
+    margin-top: 1.1mm;
+    color: #080808;
+    font-size: 8.25pt;
+    font-weight: 650;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  /* ---------- Right column ---------- */
+
+  .profile-text {
+    color: var(--copy);
+    font-size: 8.8pt;
+    line-height: 1.6;
+  }
+
+  .entry + .entry { margin-top: 3mm; }
+
+  .entry-title {
+    color: #070707;
+    font-size: 11pt;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .entry-meta {
+    margin-top: 0.35mm;
+    color: #404040;
+    font-size: 9pt;
+    line-height: 1.42;
+  }
+
+  .sheet .entry-bullets {
+    display: grid;
+    gap: 0.2mm;
+    margin-top: 1.05mm;
+    padding-left: 4.2mm !important;
+    list-style: disc;
+    color: var(--copy);
+    font-size: 8.8pt;
+    line-height: 1.46;
+  }
+
+  .entry-bullets li::marker {
+    color: #111111;
+    font-size: 0.92em;
+  }
+
+  .edu-school {
+    margin-top: 0.15mm;
+    color: #262626;
+    font-size: 9.3pt;
+    line-height: 1.42;
+  }
+
+  .project + .project { margin-top: 2.4mm; }
+
+  .project-title {
+    color: #090909;
+    font-size: 10.15pt;
+    font-weight: 700;
+    line-height: 1.36;
+  }
+
+  .project-desc {
+    margin-top: 0.25mm;
+    color: var(--copy);
+    font-size: 8.8pt;
+    line-height: 1.5;
+  }
+
+  /* ---------- Screen: dark surround, paper stays white ---------- */
+
+  @media screen and (prefers-color-scheme: dark) {
+    :root {
+      --desk: #17181b;
+      --desk-dot: rgba(255, 255, 255, 0.08);
+      --desk-ink: #f2f3f5;
+      --desk-muted: #a2a6ae;
+      --bar-line: rgba(255, 255, 255, 0.18);
+      --bar-button: #f2f2f3;
+      --bar-button-text: #141518;
+    }
+
+    .preview-brand img {
+      background: #ffffff;
+    }
+
+    .sheet {
+      box-shadow: 0 30px 92px rgba(0, 0, 0, 0.58), 0 4px 12px rgba(0, 0, 0, 0.32);
+    }
+  }
+
+  /* ---------- Screen: phone / narrow viewport ---------- */
+
+  @media screen and (max-width: 880px) {
+    .preview-bar {
+      width: calc(100% - 24px);
+      margin-top: 16px;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preview-brand {
+      flex-wrap: wrap;
+      white-space: normal;
+      line-height: 1.6;
+    }
+
+    .preview-brand .bar-edition { display: none; }
+
+    .preview-actions {
+      width: 100%;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-status { font-size: 11px; }
+
+    .print-button {
+      flex-shrink: 0;
+      min-height: 34px;
+      padding: 0 13px;
+      font-size: 11px;
+    }
+
+    .sheet {
+      width: calc(100% - 24px);
+      min-height: 0;
+      margin: 0 auto 26px;
+      padding: 30px 26px 34px;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "identity"
+        "side"
+        "content";
+      column-gap: 0;
+      row-gap: 0;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .name {
+      font-size: 52px;
+      line-height: 1.02;
+      letter-spacing: 0.01em;
+    }
+
+    .role {
+      margin-top: 8px;
+      font-size: 20px;
+    }
+
+    .identity-meta {
+      margin-top: 6px;
+      font-size: 13.5px;
+    }
+
+    .side .section { margin-top: 32px; }
+    .content .section { margin-top: 32px; }
+
+    .section-title {
+      font-size: 21px;
+      line-height: 1.18;
+    }
+
+    .section-title::after {
+      width: 24mm;
+      height: 1.8mm;
+      margin-top: 2mm;
+    }
+
+    .section-body { margin-top: 4.9mm; }
+
+    .info-list { gap: 4mm; }
+    .info-label { font-size: 13.5px; }
+    .info-value { font-size: 14px; }
+
+    .skill-list { gap: 3.3mm; }
+    .skill-row { font-size: 15px; }
+    .skill-bar { width: 27mm; height: 1.7mm; }
+
+    .target-primary { font-size: 17px; }
+    .target-roles { margin-top: 1.5mm; font-size: 14.5px; line-height: 1.65; }
+    .target-meta { margin-top: 3mm; font-size: 14px; line-height: 1.65; }
+
+    .honor-list { gap: 2.6mm; font-size: 14.5px; line-height: 1.6; }
+    .honor-list li { padding-left: 5.3mm; }
+    .honor-list li::before { width: 1.9mm; height: 1.9mm; top: .55em; left: .4mm; }
+
+    .profile-text { font-size: 15px; line-height: 1.7; }
+
+    .entry + .entry { margin-top: 18px; }
+    .entry-title { font-size: 17px; line-height: 1.4; }
+    .entry-meta { margin-top: 2px; font-size: 14px; line-height: 1.5; }
+
+    .entry-bullets {
+      margin-top: 6px;
+      padding-left: 5.5mm !important;
+      gap: 1.5px;
+      font-size: 14.5px;
+      line-height: 1.68;
+    }
+
+    .edu-school { margin-top: 1px; font-size: 15px; line-height: 1.5; }
+    .project + .project { margin-top: 13px; }
+    .project-title { font-size: 16px; }
+    .project-desc { margin-top: 1px; font-size: 14.5px; line-height: 1.65; }
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
   @media print {
-    body { background: #fff; }
-    .page-wrapper { padding: 0; }
-    .a4-page { box-shadow: none; margin: 0; }
-    .print-btn { display: none !important; }
-    .sidebar { background: #fff !important; }
-    .exp-date, .exp-sep, .exp-role, .exp-location { color: #000 !important; }
-    .exp-company { color: #333 !important; }
-    .exp-list { color: #222 !important; }
-    .proj-tech { color: #444 !important; }
-    .intro-text { color: #222 !important; }
-    .contact-row { color: #000 !important; }
-    .qrcode-tip { color: #333 !important; }
-    .skill-bar-wrap { background: #bbb !important; }
-    .skill-bar-fill { background: #333 !important; }
-    .section-title { color: #000 !important; }
-    .section-header { border-bottom-color: #000 !important; }
-    .section-icon { background: #333 !important; }
+    body {
+      min-height: 0;
+      background: #ffffff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body::before { display: none; }
+
+    .preview-bar { display: none !important; }
+
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0;
+      border: 0;
+      box-shadow: none;
+      break-inside: avoid;
+    }
   }
-  @page { size: A4; margin: 0; }
 </style>
 </head>
 <body>
-<div class="page-wrapper">
-  <div class="print-btn">
-    <button class="home-btn" onclick="window.location.href='{{ "/" | relURL }}'">主页</button>
-    <button onclick="window.print()">打印 / 保存为 PDF</button>
+
+<a class="skip-link" href="#viewer" data-skip-link>跳到简历内容</a>
+
+<div class="app-shell">
+
+  <header class="mobile-bar">
+    <button class="menu-toggle" type="button" id="menu-toggle" aria-controls="resume-sidebar" aria-expanded="false">
+      <span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>目录</span>
+    </button>
+    <a class="mobile-brand" href="#summary" data-view-target="summary" aria-label="王择雨的简历简介">
+      <img src="{{ "images/FXTwink-LOGO.svg" | relURL }}" alt="" width="24" height="24">
+      <span>王择雨</span><small>简历</small>
+    </a>
+  </header>
+
+  <aside class="resume-sidebar" id="resume-sidebar" aria-label="简历目录">
+    <div class="sidebar-top">
+      <a class="sidebar-brand" href="#summary" data-view-target="summary" aria-label="FXTWINK · 王择雨的简历目录">
+        <img src="{{ "images/FXTwink-LOGO.svg" | relURL }}" alt="" width="31" height="31">
+        <span class="sidebar-brand-text"><strong>FXTWINK</strong></span>
+      </a>
+      <button class="sidebar-close" type="button" id="sidebar-close" aria-label="关闭简历目录">×</button>
+    </div>
+
+    <div class="sidebar-person">
+      <p class="sidebar-eyebrow">个人简历</p>
+      <p class="sidebar-name">王择雨</p>
+      <p class="sidebar-role">硬件工程师 · 3 年从业经验</p>
+    </div>
+
+    <nav class="resume-nav" aria-label="简历页面">
+      <p class="nav-kicker"><span>目录</span><span>06</span></p>
+      <a class="nav-link is-active" href="#summary" data-view-target="summary" aria-current="page">
+        <span class="nav-index">00</span><span class="nav-label">简介</span><span class="nav-meta">可打印</span>
+      </a>
+      <a class="nav-link" href="#experience" data-view-target="experience">
+        <span class="nav-index">01</span><span class="nav-label">工作经历</span><span class="nav-meta">3 段</span>
+      </a>
+      <a class="nav-link" href="#projects" data-view-target="projects">
+        <span class="nav-index">02</span><span class="nav-label">项目经历</span><span class="nav-meta">2 项</span>
+      </a>
+      <a class="nav-link" href="#skills" data-view-target="skills">
+        <span class="nav-index">03</span><span class="nav-label">专业能力</span><span class="nav-meta">5 项</span>
+      </a>
+      <a class="nav-link" href="#education" data-view-target="education">
+        <span class="nav-index">04</span><span class="nav-label">教育背景</span><span class="nav-meta">2 段</span>
+      </a>
+      <a class="nav-link" href="#honors" data-view-target="honors">
+        <span class="nav-index">05</span><span class="nav-label">荣誉证书</span><span class="nav-meta">3 项</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p class="sidebar-status"><span class="status-dot" aria-hidden="true"></span>在线简历 · 持续更新</p>
+      <div class="sidebar-foot-links">
+        <a href="https://www.fxtwink.com/" target="_blank" rel="noopener noreferrer">返回博客 ↗</a>
+        <span class="sidebar-edition">在线版 01</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+  <main class="viewer" id="viewer" tabindex="-1">
+    <div class="viewer-chrome">
+      <p class="viewer-location" aria-live="polite">
+        <span>简历</span><span class="viewer-sep" aria-hidden="true">/</span><strong id="current-view-label">简介</strong><span class="viewer-hint" id="current-view-hint">A4 · 一页 · 可打印</span>
+      </p>
+      <button class="print-button" type="button" onclick="window.print()" title="始终打印一页简介（A4）">打印简介 / PDF</button>
+    </div>
+
+    <div class="viewer-body">
+
+  <article class="sheet view view-summary is-active" data-view="summary" aria-label="王择雨的简历简介（可打印）">
+
+  <header class="identity">
+    <h1 class="name">王择雨</h1>
+    <p class="role">硬件工程师</p>
+    <p class="identity-meta">27 岁 · 大专 · 3 年硬件从业经验</p>
+  </header>
+
+  <aside class="side" aria-label="个人信息、技能与荣誉">
+
+    <section class="section" data-section="info" aria-labelledby="info-title">
+      <h2 class="section-title" id="info-title">基本信息</h2>
+      <div class="section-body info-list">
+        <div class="info-item">
+          <div class="info-label">所在地</div>
+          <div class="info-value">山东 · 莱州</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">电话</div>
+          <div class="info-value"><a href="tel:13347495693">133-4749-5693</a></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">邮箱</div>
+          <div class="info-value"><a href="mailto:wzu5693@gmail.com">wzu5693@gmail.com</a></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">网站</div>
+          <div class="info-value"><a href="https://www.fxtwink.com/" target="_blank" rel="noopener noreferrer">www.fxtwink.com</a></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">GitHub</div>
+          <div class="info-value"><a href="https://github.com/yanluoxingchen" target="_blank" rel="noopener noreferrer">github.com/yanluoxingchen</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" data-section="skills" aria-labelledby="skills-title">
+      <h2 class="section-title" id="skills-title">专业技能</h2>
+      <div class="section-body">
+        <ul class="skill-list">
+          <li class="skill-row"><span>Altium</span><span class="skill-bar" role="img" aria-label="Altium 70%"><i style="--level: 70%"></i></span></li>
+          <li class="skill-row"><span>KiCad</span><span class="skill-bar" role="img" aria-label="KiCad 50%"><i style="--level: 50%"></i></span></li>
+          <li class="skill-row"><span>CAD</span><span class="skill-bar" role="img" aria-label="CAD 40%"><i style="--level: 40%"></i></span></li>
+          <li class="skill-row"><span>3D</span><span class="skill-bar" role="img" aria-label="3D 40%"><i style="--level: 40%"></i></span></li>
+          <li class="skill-row"><span>硬件</span><span class="skill-bar" role="img" aria-label="硬件 20%"><i style="--level: 20%"></i></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" data-section="job-target" aria-labelledby="target-title">
+      <h2 class="section-title" id="target-title">求职意向</h2>
+      <div class="section-body">
+        <p class="target-primary">硬件工程师</p>
+        <p class="target-roles"><span class="nowrap">电子工程师</span> / <span class="nowrap">PCB Layout 工程师</span> / <span class="nowrap">维修工程师</span></p>
+        <p class="target-meta">意向城市：<strong>全国</strong><br>期望薪资：<strong>5K-6K 可面议</strong></p>
+      </div>
+    </section>
+
+    <section class="section" data-section="honors" aria-labelledby="honors-title">
+      <h2 class="section-title" id="honors-title">荣誉证书</h2>
+      <div class="section-body">
+        <ul class="honor-list">
+          <li><span class="nowrap">2019年（高职组）</span><span class="nowrap">电子产品设计及制作团体一等奖</span></li>
+          <li><span class="nowrap">2020年 大学生科技节-</span> <span class="nowrap">“赛冠杯”优秀奖</span></li>
+          <li>2022年 山东省齐鲁工匠后备人才</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="resume-qr">
+      <img src="{{ "images/Resume-QR.png" | relURL }}" alt="王择雨在线简历二维码" width="600" height="600">
+      <div class="qr-copy">
+        <p class="qr-title">在线简历</p>
+        <p class="qr-caption">扫码查看完整内容</p>
+        <p class="qr-link">fxtwink.com/resume</p>
+      </div>
+    </div>
+
+  </aside>
+
+  <div class="content">
+
+    <section class="section" data-section="profile" aria-labelledby="profile-title">
+      <h2 class="section-title" id="profile-title">个人简介</h2>
+      <div class="section-body">
+        <p class="profile-text">3 年硬件从业经验。擅长计算机外围设备的硬件方案设计、原理图绘制、PCB 设计及量产导入，熟悉从方案设计到量产的完整开发流程。具备多层高速 PCB 设计能力，差分走线与阻抗控制等技术。有自由职业外包经历，具备独立对接工厂与客户的沟通协调能力，执行力与责任心强。</p>
+      </div>
+    </section>
+
+    <section class="section" data-section="experience" aria-labelledby="experience-title">
+      <h2 class="section-title" id="experience-title">工作经历</h2>
+      <div class="section-body">
+
+        <article class="entry">
+          <h3 class="entry-title">自由职业外包服务</h3>
+          <p class="entry-meta">2025.04 – 至今 | 烟台</p>
+          <ul class="entry-bullets">
+            <li>承接嵌入式控制板、小型电子产品的硬件设计项目，负责方案、原理图及 PCB 设计。</li>
+            <li>提供 PCB 设计服务及量产资料输出，协助客户对接 PCBA / 组装工厂。</li>
+            <li>远程支持客户调试与故障排查，提升产品稳定性。</li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3 class="entry-title">硬件工程师 · 创世天成科技有限公司</h3>
+          <p class="entry-meta">2023.10 – 2025.04 | 长春</p>
+          <ul class="entry-bullets">
+            <li>负责新产品硬件方案与 PCB 设计，输出整套硬件设计文档。</li>
+            <li>跟进样机制作与调试，整理测试用例和问题记录。</li>
+            <li>参与试产及量产导入，处理物料、工艺和性能相关问题，并配合售后技术支持。</li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3 class="entry-title">硬件工程师 · 创世天成科技有限公司</h3>
+          <p class="entry-meta">2022.03 – 2023.05 | 长春</p>
+          <ul class="entry-bullets">
+            <li>参与键盘及计算机外围产品硬件方案设计、原理图设计与器件选型。</li>
+            <li>负责 6 款国内键盘产品硬件设计与量产导入，跟进打样、测试与问题优化。</li>
+            <li>参与 2 款国内及海外键盘产品硬件开发与量产，配合结构、软件完成整机联调。</li>
+          </ul>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="section" data-section="education" aria-labelledby="education-title">
+      <h2 class="section-title" id="education-title">教育背景</h2>
+      <div class="section-body">
+
+        <article class="entry">
+          <h3 class="entry-title">应用电子技术 · 大专</h3>
+          <p class="edu-school">威海职业学院</p>
+          <p class="entry-meta">2018.09 – 2021.07 | 威海</p>
+          <ul class="entry-bullets">
+            <li>应用电子专业，在校期间参加电子专业实训室和相关专业比赛。</li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3 class="entry-title">高速 PCB 设计培训（3 个月）</h3>
+          <p class="entry-meta">2023.07 – 2023.09 | 广西</p>
+          <ul class="entry-bullets">
+            <li>学习高速信号完整性、差分线设计、阻抗控制等内容，并完成多层板、DDR 等项目。</li>
+          </ul>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="section" data-section="projects" aria-labelledby="projects-title">
+      <h2 class="section-title" id="projects-title">项目经历</h2>
+      <div class="section-body">
+
+        <article class="project">
+          <h3 class="project-title">海外品牌键盘方案</h3>
+          <p class="project-desc">为一家品牌的系列键盘提供单模键盘方案，从对接、打样、调试、量产、售后、维护，全程参与。</p>
+        </article>
+
+        <article class="project">
+          <h3 class="project-title">国内产品销售</h3>
+          <p class="project-desc">合作公司产品方案对接、产品销售渠道搭建、后台 ERP 系统搭建、产品打样测试、量产产品检测、售前培训和售后服务。</p>
+        </article>
+
+      </div>
+    </section>
+
   </div>
 
-  <div class="a4-page">
-    <!-- Left Sidebar -->
-    <aside class="sidebar">
-      <div class="name-block">
-        <h1>{{ .Params.name }}</h1>
+  </article>
+
+  <article class="detail-view view" data-view="experience" id="view-experience" aria-labelledby="detail-experience-title">
+    <header class="detail-head">
+      <div class="detail-heading">
+        <p class="detail-kicker">详细简历 · 01</p>
+        <h1 class="detail-title" id="detail-experience-title">工作经历</h1>
+        <p class="detail-lead">从计算机外围产品研发，到新产品硬件方案与量产导入，再到独立承接硬件设计项目。覆盖方案设计、原理图与 PCB 设计、打样调试、试产及量产导入和售后支持。</p>
+      </div>
+      <div class="detail-folio" aria-hidden="true">01</div>
+    </header>
+
+    <div class="detail-block">
+      <div class="detail-block-head">
+        <span class="detail-block-index">01 / 时间线</span>
+        <h2 class="detail-block-title">三段经历</h2>
+        <span class="detail-rule" aria-hidden="true"></span>
       </div>
 
-      <div class="contact-section">
-        <div class="skill-label">基本信息</div>
-        <div class="contact-row">
-          <div class="icon-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <div class="career-list">
+        <article class="career-item">
+          <div class="career-side">
+            <p class="career-date">2025.04 <span>—</span> 至今</p>
+            <p class="career-place">烟台</p>
+            <span class="career-tag">自由职业</span>
           </div>
-          <span>{{ .Params.age }}岁</span>
-        </div>
-        <div class="contact-row">
-          <div class="icon-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.66 4 3 9 3s9-1.34 9-3v-5"/></svg>
+          <div class="career-main">
+            <h3 class="career-title">自由职业 · 外包服务</h3>
+            <p class="career-role">硬件设计</p>
+            <ul class="detail-points">
+              <li>承接嵌入式控制板、小型电子产品的硬件设计项目，负责方案、原理图及 PCB 设计。</li>
+              <li>提供 PCB 设计服务及量产资料输出，协助客户对接 PCBA / 组装工厂。</li>
+              <li>远程支持客户调试与故障排查，提升产品稳定性。</li>
+            </ul>
+            <div class="detail-tags" aria-label="关键词">
+              <span>嵌入式控制板</span><span>小型电子产品</span><span>硬件方案设计</span><span>原理图设计</span><span>PCB 设计</span><span>量产资料</span><span>PCBA / 组装工厂</span><span>远程调试</span>
+            </div>
           </div>
-          <span>{{ .Params.education }}</span>
-        </div>
-        <div class="contact-row">
-          <div class="icon-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </article>
+
+        <article class="career-item">
+          <div class="career-side">
+            <p class="career-date">2023.10 <span>—</span> 2025.04</p>
+            <p class="career-place">长春</p>
+            <span class="career-tag">企业任职</span>
           </div>
-          <span style="cursor: pointer;" onclick="copyTel()" title="点击复制">{{ .Params.phone }}</span>
-        </div>
-        <div class="contact-row">
-          <div class="icon-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <div class="career-main">
+            <h3 class="career-title">创世天成科技有限公司</h3>
+            <p class="career-role">硬件工程师</p>
+            <ul class="detail-points">
+              <li>负责新产品硬件方案与 PCB 设计，输出整套硬件设计文档。</li>
+              <li>跟进样机制作与调试，整理测试用例和问题记录。</li>
+              <li>参与试产及量产导入，处理物料、工艺和性能相关问题，并配合售后技术支持。</li>
+            </ul>
+            <div class="detail-tags" aria-label="关键词">
+              <span>新产品硬件方案</span><span>PCB 设计</span><span>硬件设计文档</span><span>样机制作与调试</span><span>测试用例</span><span>问题记录</span><span>试产及量产导入</span><span>物料 / 工艺 / 性能</span><span>售后技术支持</span>
+            </div>
           </div>
-          <span>{{ .Params.location }}</span>
-        </div>
-        <div class="contact-row">
-          <div class="icon-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        </article>
+
+        <article class="career-item">
+          <div class="career-side">
+            <p class="career-date">2022.03 <span>—</span> 2023.05</p>
+            <p class="career-place">长春</p>
+            <span class="career-tag">企业任职</span>
           </div>
-          <a href="mailto:{{ .Params.email }}" style="color: #333; text-decoration: none;">{{ .Params.email }}</a>
-        </div>
-        <div class="contact-row">
-          <div class="icon-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <div class="career-main">
+            <h3 class="career-title">创世天成科技有限公司</h3>
+            <p class="career-role">硬件工程师</p>
+            <ul class="detail-points">
+              <li>参与键盘及计算机外围产品硬件方案设计、原理图设计与器件选型。</li>
+              <li>负责 6 款国内键盘产品硬件设计与量产导入，跟进打样、测试与问题优化。</li>
+              <li>参与 2 款国内及海外键盘产品硬件开发与量产，配合结构、软件完成整机联调。</li>
+            </ul>
+            <div class="detail-tags" aria-label="关键词">
+              <span>键盘及计算机外围产品</span><span>硬件方案设计</span><span>原理图设计</span><span>器件选型</span><span>6 款国内键盘产品</span><span>2 款国内及海外键盘产品</span><span>打样测试</span><span>问题优化</span><span>整机联调</span>
+            </div>
           </div>
-          <a href="{{ .Params.website }}" target="_blank" style="color: #333; text-decoration: none;">{{ .Params.website }}</a>
-        </div>
-        <div class="contact-row">
-          <div class="icon-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-          </div>
-          <span>{{ .Params.github }}</span>
-        </div>
+        </article>
+      </div>
+    </div>
+
+    <footer class="detail-bottom">
+      <nav class="detail-pager" aria-label="简历页面导航">
+        <a class="pager-link pager-prev" href="#summary" data-view-target="summary"><span>上一页</span><strong>← 简介</strong></a>
+        <a class="pager-link pager-next" href="#projects" data-view-target="projects"><span>下一页</span><strong>项目经历 →</strong></a>
+      </nav>
+      <p class="detail-colophon"><span>王择雨 · 硬件工程师</span><span>fxtwink.com/resume</span></p>
+    </footer>
+  </article>
+
+  <article class="detail-view view" data-view="projects" id="view-projects" aria-labelledby="detail-projects-title">
+    <header class="detail-head">
+      <div class="detail-heading">
+        <p class="detail-kicker">详细简历 · 02</p>
+        <h1 class="detail-title" id="detail-projects-title">项目经历</h1>
+        <p class="detail-lead">两个方向的项目：一个是海外品牌键盘方案的全流程参与；一个是国内产品从方案、渠道到检测、培训与售后的多环节协作。</p>
+      </div>
+      <div class="detail-folio" aria-hidden="true">02</div>
+    </header>
+
+    <div class="detail-block">
+      <div class="detail-block-head">
+        <span class="detail-block-index">项目一</span>
+        <h2 class="detail-block-title">全流程参与</h2>
+        <span class="detail-rule" aria-hidden="true"></span>
       </div>
 
-      <div class="contact-section" style="padding: 8px 14px;">
-        <div class="skill-label">求职意向</div>
-        <div style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #333;">
-          <div style="display: flex; gap: 4px; font-size: 12px;">
-            <span style="color: #666; white-space: nowrap;">意向岗位：</span>
-            <strong style="display: flex; flex-direction: column; gap: 2px;">
-              {{ range .Params.job_target.positions }}
-              <span>{{ . }}</span>
-              {{ end }}
-            </strong>
+      <article class="project-detail">
+        <div class="project-detail-head">
+          <div class="project-detail-index" aria-hidden="true">01</div>
+          <div>
+            <h3 class="project-detail-title">海外品牌键盘方案</h3>
+            <p class="project-detail-kicker">系列键盘 · 单模键盘方案</p>
           </div>
-          <div><span style="color: #666;">意向城市：</span><strong>{{ .Params.job_target.city }}</strong></div>
-          <div><span style="color: #666;">期望薪资：</span><strong>{{ .Params.job_target.salary }}</strong></div>
         </div>
+        <p class="project-detail-lede">为一家品牌的系列键盘提供单模键盘方案，<strong>从对接、打样、调试、量产、售后、维护，全程参与。</strong></p>
+        <ol class="stage-flow" aria-label="项目全程参与的六个阶段">
+          <li><span>01</span><strong>对接</strong></li>
+          <li><span>02</span><strong>打样</strong></li>
+          <li><span>03</span><strong>调试</strong></li>
+          <li><span>04</span><strong>量产</strong></li>
+          <li><span>05</span><strong>售后</strong></li>
+          <li><span>06</span><strong>维护</strong></li>
+        </ol>
+      </article>
+    </div>
+
+    <div class="detail-block">
+      <div class="detail-block-head">
+        <span class="detail-block-index">项目二</span>
+        <h2 class="detail-block-title">产品与销售</h2>
+        <span class="detail-rule" aria-hidden="true"></span>
       </div>
 
-      <div class="skill-section">
-        <div class="skill-label">专业技能</div>
-        {{ range .Params.skills }}
-        <div class="skill-row">
-          <span style="width:52px;">{{ .name }}</span>
-          <div class="skill-bar-wrap"><div class="skill-bar-fill" style="width:{{ .level }}%"></div></div>
+      <article class="project-detail">
+        <div class="project-detail-head">
+          <div class="project-detail-index" aria-hidden="true">02</div>
+          <div>
+            <h3 class="project-detail-title">国内产品销售</h3>
+            <p class="project-detail-kicker">合作公司 · 产品方案、销售与交付</p>
+          </div>
         </div>
-        {{ end }}
+        <p class="project-detail-lede">参与的合作事项覆盖<strong>产品方案对接、销售渠道、后台系统、打样测试、量产检测、售前培训与售后服务</strong>。</p>
+        <ul class="scope-grid" aria-label="参与的七项工作">
+          <li>合作公司产品方案对接</li>
+          <li>产品销售渠道搭建</li>
+          <li>后台 ERP 系统搭建</li>
+          <li>产品打样测试</li>
+          <li>量产产品检测</li>
+          <li>售前培训</li>
+          <li>售后服务</li>
+        </ul>
+      </article>
+    </div>
+
+    <footer class="detail-bottom">
+      <nav class="detail-pager" aria-label="简历页面导航">
+        <a class="pager-link pager-prev" href="#experience" data-view-target="experience"><span>上一页</span><strong>← 工作经历</strong></a>
+        <a class="pager-link pager-next" href="#skills" data-view-target="skills"><span>下一页</span><strong>专业能力 →</strong></a>
+      </nav>
+      <p class="detail-colophon"><span>王择雨 · 硬件工程师</span><span>fxtwink.com/resume</span></p>
+    </footer>
+  </article>
+
+  <article class="detail-view view" data-view="skills" id="view-skills" aria-labelledby="detail-skills-title">
+    <header class="detail-head">
+      <div class="detail-heading">
+        <p class="detail-kicker">详细简历 · 03</p>
+        <h1 class="detail-title" id="detail-skills-title">专业能力</h1>
+        <p class="detail-lead">从常用设计工具到硬件设计、调试与量产落地，能力覆盖硬件开发的主要环节。</p>
       </div>
+      <div class="detail-folio" aria-hidden="true">03</div>
+    </header>
 
-      <div class="qrcode-section">
-        <div class="skill-label" style="text-align:center; margin-bottom:8px;">在线简历</div>
-        <div class="qrcode-box">
-          <img src="{{ "images/Resume-QR.png" | relURL }}" alt="二维码" />
-        </div>
-        <p class="qrcode-tip">扫码查看在线简历</p>
+    <div class="detail-block">
+      <div class="detail-block-head">
+        <span class="detail-block-index">01 / 工具</span>
+        <h2 class="detail-block-title">工具熟练度</h2>
+        <span class="detail-rule" aria-hidden="true"></span>
       </div>
-    </aside>
+      <div class="skill-detail-grid">
+        <div class="skill-detail-row"><span class="skill-detail-name">Altium</span><div class="skill-detail-meter" role="progressbar" aria-label="Altium" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><i style="--level:70%" aria-hidden="true"></i></div><span class="skill-detail-level">70%</span></div>
+        <div class="skill-detail-row"><span class="skill-detail-name">KiCad</span><div class="skill-detail-meter" role="progressbar" aria-label="KiCad" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i style="--level:50%" aria-hidden="true"></i></div><span class="skill-detail-level">50%</span></div>
+        <div class="skill-detail-row"><span class="skill-detail-name">CAD</span><div class="skill-detail-meter" role="progressbar" aria-label="CAD" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><i style="--level:40%" aria-hidden="true"></i></div><span class="skill-detail-level">40%</span></div>
+        <div class="skill-detail-row"><span class="skill-detail-name">3D</span><div class="skill-detail-meter" role="progressbar" aria-label="3D" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><i style="--level:40%" aria-hidden="true"></i></div><span class="skill-detail-level">40%</span></div>
+        <div class="skill-detail-row"><span class="skill-detail-name">硬件</span><div class="skill-detail-meter" role="progressbar" aria-label="硬件" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><i style="--level:20%" aria-hidden="true"></i></div><span class="skill-detail-level">20%</span></div>
+      </div>
+    </div>
 
-    <!-- Main Content -->
-    <main class="main">
-      <section class="main-section">
-        <div class="section-header">
-          <div class="section-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </div>
-          <div class="section-title">个人简介</div>
-        </div>
-        <p class="intro-text">{{ .Params.bio }}</p>
-      </section>
+    <div class="detail-block">
+      <div class="detail-block-head">
+        <span class="detail-block-index">02 / 能力</span>
+        <h2 class="detail-block-title">能力构成</h2>
+        <span class="detail-rule" aria-hidden="true"></span>
+      </div>
+      <div class="ability-grid">
+        <section class="ability-card">
+          <span class="ability-no">01</span>
+          <h3>硬件设计</h3>
+          <p>硬件方案设计、原理图设计、PCB 设计、器件选型、多层高速 PCB、差分走线与阻抗控制。</p>
+        </section>
+        <section class="ability-card">
+          <span class="ability-no">02</span>
+          <h3>工程落地</h3>
+          <p>样机制作与调试、打样测试、测试用例与问题记录、试产及量产导入、物料 / 工艺 / 性能问题处理、整机联调、售后技术支持。</p>
+        </section>
+        <section class="ability-card">
+          <span class="ability-no">03</span>
+          <h3>文档与交付</h3>
+          <p>硬件设计文档、量产资料输出、产品检测、售前培训，以及面向工厂与客户的协作。</p>
+        </section>
+        <section class="ability-card">
+          <span class="ability-no">04</span>
+          <h3>独立项目</h3>
+          <p>承接嵌入式控制板、小型电子产品硬件设计项目，独立负责方案、原理图及 PCB 设计，并远程支持调试与故障排查。</p>
+        </section>
+      </div>
+    </div>
 
-      <section class="main-section">
-        <div class="section-header">
-          <div class="section-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-          </div>
-          <div class="section-title">工作经历</div>
+    <div class="detail-block">
+      <div class="detail-block-head">
+        <span class="detail-block-index">03 / 经历对照</span>
+        <h2 class="detail-block-title">这些能力用在哪里</h2>
+        <span class="detail-rule" aria-hidden="true"></span>
+      </div>
+      <div class="evidence-list">
+        <div class="evidence-row">
+          <p class="evidence-label">高速 PCB 设计</p>
+          <p class="evidence-text">高速 PCB 设计培训（3 个月）：学习高速信号完整性、差分线设计、阻抗控制等内容，并完成多层板、DDR 等项目。</p>
         </div>
-        {{ range .Params.experiences }}
-        <div class="exp-item">
-          <div class="exp-top">
-            <span class="exp-date">{{ .date }}</span>
-            <span class="exp-sep">|</span>
-            <span class="exp-location">{{ .location }}</span>
-            {{ if .company }}
-            <span class="exp-sep">|</span>
-            <span class="exp-location">{{ .company }}</span>
-            {{ end }}
-            <span class="exp-sep">|</span>
-            <span class="exp-role">{{ .role }}</span>
-          </div>
-          <ul class="exp-list">
-            {{ range .details }}
-            <li>{{ . }}</li>
-            {{ end }}
-          </ul>
+        <div class="evidence-row">
+          <p class="evidence-label">键盘产品与量产</p>
+          <p class="evidence-text">负责 6 款国内键盘产品硬件设计与量产导入；参与 2 款国内及海外键盘产品硬件开发与量产，配合结构、软件完成整机联调。</p>
         </div>
-        {{ end }}
-      </section>
+        <div class="evidence-row">
+          <p class="evidence-label">独立交付与协作</p>
+          <p class="evidence-text">自由职业期间承接嵌入式控制板、小型电子产品硬件设计项目，输出 PCB 设计及量产资料，协助客户对接 PCBA / 组装工厂。</p>
+        </div>
+      </div>
+    </div>
 
-      <section class="main-section">
-        <div class="section-header">
-          <div class="section-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.66 4 3 9 3s9-1.34 9-3v-5"/></svg>
-          </div>
-          <div class="section-title">教育与培训</div>
-        </div>
-        {{ range .Params.education_items }}
-        <div class="exp-item">
-          <div class="exp-top">
-            <span class="exp-date">{{ .date }}</span>
-            <span class="exp-sep">|</span>
-            <span class="exp-location">{{ .location }}</span>
-            <span class="exp-sep">|</span>
-            <span class="exp-role">{{ .role }}</span>
-          </div>
-          <ul class="exp-list">
-            {{ range .details }}
-            <li>{{ . }}</li>
-            {{ end }}
-          </ul>
-        </div>
-        {{ end }}
-      </section>
+    <footer class="detail-bottom">
+      <nav class="detail-pager" aria-label="简历页面导航">
+        <a class="pager-link pager-prev" href="#projects" data-view-target="projects"><span>上一页</span><strong>← 项目经历</strong></a>
+        <a class="pager-link pager-next" href="#education" data-view-target="education"><span>下一页</span><strong>教育背景 →</strong></a>
+      </nav>
+      <p class="detail-colophon"><span>王择雨 · 硬件工程师</span><span>fxtwink.com/resume</span></p>
+    </footer>
+  </article>
 
-      <section class="main-section">
-        <div class="section-header">
-          <div class="section-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          </div>
-          <div class="section-title">项目经历</div>
-        </div>
-        {{ range .Params.projects }}
-        <div class="proj-item">
-          <div class="proj-name">{{ .name }}</div>
-          <div class="proj-desc">{{ .desc }}</div>
-        </div>
-        {{ end }}
-      </section>
+  <article class="detail-view view" data-view="education" id="view-education" aria-labelledby="detail-education-title">
+    <header class="detail-head">
+      <div class="detail-heading">
+        <p class="detail-kicker">详细简历 · 04</p>
+        <h1 class="detail-title" id="detail-education-title">教育背景</h1>
+        <p class="detail-lead">应用电子技术专业出身，并在工作期间完成高速 PCB 设计培训，补充高速电路设计能力。</p>
+      </div>
+      <div class="detail-folio" aria-hidden="true">04</div>
+    </header>
 
-      <section class="main-section">
-        <div class="section-header">
-          <div class="section-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+    <div class="detail-block">
+      <div class="detail-block-head">
+        <span class="detail-block-index">01 / 学历教育</span>
+        <h2 class="detail-block-title">学历教育</h2>
+        <span class="detail-rule" aria-hidden="true"></span>
+      </div>
+      <article class="study-item">
+        <p class="study-date">2018.09 <span>—</span><br>2021.07</p>
+        <div>
+          <h3 class="study-title">应用电子技术 · 大专</h3>
+          <p class="study-school">威海职业学院</p>
+          <p class="study-meta">山东 · 威海</p>
+          <p class="study-desc">应用电子专业，在校期间参加电子专业实训室和相关专业比赛。</p>
+          <div class="study-tags" aria-label="学习内容">
+            <span>应用电子技术</span><span>电子专业实训室</span><span>专业比赛</span>
           </div>
-          <div class="section-title">荣誉与证书</div>
         </div>
-        <div class="honor-grid">
-          {{ range .Params.honors }}
-          <div class="honor-item"><span class="honor-dot"></span><span>{{ . }}</span></div>
-          {{ end }}
+      </article>
+    </div>
+
+    <div class="detail-block">
+      <div class="detail-block-head">
+        <span class="detail-block-index">02 / 专业培训</span>
+        <h2 class="detail-block-title">专业培训</h2>
+        <span class="detail-rule" aria-hidden="true"></span>
+      </div>
+      <article class="study-item">
+        <p class="study-date">2023.07 <span>—</span><br>2023.09</p>
+        <div>
+          <h3 class="study-title">高速 PCB 设计培训</h3>
+          <p class="study-school">3 个月 · 广西</p>
+          <p class="study-desc">学习高速信号完整性、差分线设计、阻抗控制等内容，并完成多层板、DDR 等项目。</p>
+          <div class="study-tags" aria-label="学习内容">
+            <span>高速信号完整性</span><span>差分线设计</span><span>阻抗控制</span><span>多层板</span><span>DDR</span>
+          </div>
         </div>
-      </section>
-    </main>
-  </div>
+      </article>
+    </div>
+
+    <footer class="detail-bottom">
+      <nav class="detail-pager" aria-label="简历页面导航">
+        <a class="pager-link pager-prev" href="#skills" data-view-target="skills"><span>上一页</span><strong>← 专业能力</strong></a>
+        <a class="pager-link pager-next" href="#honors" data-view-target="honors"><span>下一页</span><strong>荣誉证书 →</strong></a>
+      </nav>
+      <p class="detail-colophon"><span>王择雨 · 硬件工程师</span><span>fxtwink.com/resume</span></p>
+    </footer>
+  </article>
+
+  <article class="detail-view view" data-view="honors" id="view-honors" aria-labelledby="detail-honors-title">
+    <header class="detail-head">
+      <div class="detail-heading">
+        <p class="detail-kicker">详细简历 · 05</p>
+        <h1 class="detail-title" id="detail-honors-title">荣誉证书</h1>
+        <p class="detail-lead">专业竞赛奖项与山东省齐鲁工匠后备人才称号。</p>
+      </div>
+      <div class="detail-folio" aria-hidden="true">05</div>
+    </header>
+
+    <div class="detail-block">
+      <div class="detail-block-head">
+        <span class="detail-block-index">01 / 荣誉一览</span>
+        <h2 class="detail-block-title">三项荣誉</h2>
+        <span class="detail-rule" aria-hidden="true"></span>
+      </div>
+      <ol class="award-list">
+        <li class="award-card" aria-label="2019年（高职组）电子产品设计及制作团体一等奖">
+          <p class="award-year">2019<small>年</small></p>
+          <div>
+            <h2 class="award-body-title">（高职组）电子产品设计及制作团体一等奖</h2>
+          </div>
+          <span class="award-kind">竞赛奖项</span>
+        </li>
+        <li class="award-card" aria-label="2020年 大学生科技节-“赛冠杯”优秀奖">
+          <p class="award-year">2020<small>年</small></p>
+          <div>
+            <h2 class="award-body-title">大学生科技节-“赛冠杯”优秀奖</h2>
+          </div>
+          <span class="award-kind">竞赛奖项</span>
+        </li>
+        <li class="award-card" aria-label="2022年 山东省齐鲁工匠后备人才">
+          <p class="award-year">2022<small>年</small></p>
+          <div>
+            <h2 class="award-body-title">山东省齐鲁工匠后备人才</h2>
+          </div>
+          <span class="award-kind">人才称号</span>
+        </li>
+      </ol>
+    </div>
+
+    <footer class="detail-bottom">
+      <nav class="detail-pager" aria-label="简历页面导航">
+        <a class="pager-link pager-prev" href="#education" data-view-target="education"><span>上一页</span><strong>← 教育背景</strong></a>
+        <a class="pager-link pager-next" href="#summary" data-view-target="summary"><span>返回</span><strong>简介 →</strong></a>
+      </nav>
+      <p class="detail-colophon"><span>王择雨 · 硬件工程师</span><span>fxtwink.com/resume</span></p>
+    </footer>
+  </article>
+
+    </div>
+  </main>
 </div>
 
-<script>
-function copyTel() {
-  var tel = '{{ .Params.phone }}';
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(tel);
-  } else {
-    var input = document.createElement('input');
-    input.value = tel;
-    document.body.appendChild(input);
-    input.select();
-    document.execCommand('copy');
-    document.body.removeChild(input);
-  }
-  var tip = document.createElement('div');
-  tip.textContent = '已复制：' + tel;
-  tip.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.75);color:#fff;padding:8px 16px;border-radius:4px;font-size:13px;z-index:9999;';
-  document.body.appendChild(tip);
-  setTimeout(function(){ document.body.removeChild(tip); }, 1500);
-}
-</script>
 </body>
 </html>
