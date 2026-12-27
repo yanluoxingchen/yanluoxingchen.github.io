@@ -1,6 +1,7 @@
 ---
 title: 2025年终总结
 date: 2026-02-08T00:00:00.000+08:00
+author: FXTWink
 image: ""
 link: https://mp.weixin.qq.com/s/Xa4GBaCYzangzxUqmiI3cg
 draft: false

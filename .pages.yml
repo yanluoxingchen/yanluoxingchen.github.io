@@ -12,7 +12,7 @@ content:
     path: content/posts
     filename: "{year}-{month}-{day}-{primary}.md"
     view:
-      fields: [title, date, categories, draft]
+      fields: [title, date, author, categories, draft]
       primary: title
       sort: [date, title]
       search: [title, tags, categories]
@@ -32,6 +32,22 @@ content:
           time: true
           timezone: Asia/Shanghai
           format: "yyyy-MM-dd'T'HH:mm:ss.SSSXXX"
+      - name: author
+        label: 作者
+        type: reference
+        default: FXTWink
+        options:
+          collection: authors
+          value: "{name}"
+          label: "{name}"
+          search: name
+        description: 从作者名单里直接选。新作者请填在下一栏，保存后会自动收录，下次就能在这里直接选。
+      - name: author_custom
+        label: 新作者（自动收录）
+        type: string
+        options:
+          maxlength: 40
+        description: 仅当作者还不在名单里时填写姓名。保存后会自动设为本文作者并加入名单，下次无需再填。
       - name: categories
         label: 分类
         type: string
@@ -58,6 +74,18 @@ content:
         type: rich-text
         options:
           preserve: [hugo-shortcodes]
+
+  - name: authors
+    label: 作者名单
+    type: file
+    path: data/authors.json
+    list: true
+    operations: false
+    fields:
+      - name: name
+        label: 作者姓名
+        type: string
+        required: true
 
   - name: navigation
     label: 导航页

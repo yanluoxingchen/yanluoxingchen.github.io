@@ -1,0 +1,45 @@
+name: 收录文章作者
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "content/posts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-post-authors
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 准备 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 同步作者名单
+        run: node scripts/sync-post-authors.mjs
+
+      - name: 提交作者变更
+        shell: bash
+        run: |
+          if [ -z "$(git status --porcelain -- content/posts data/authors.json)" ]; then
+            echo "作者名单和文章无需更新。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/posts data/authors.json
+          git commit -m "chore(content): 自动收录文章作者"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main

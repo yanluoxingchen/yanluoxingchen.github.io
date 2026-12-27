@@ -1,6 +1,7 @@
 ---
 title: 如其所示
 date: 2026-03-29T00:00:00.000+08:00
+author: FXTWink
 image: ""
 link: https://mp.weixin.qq.com/s/sS7meu5z7WtK1RPTQ9GVow
 draft: false

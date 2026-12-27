@@ -2,6 +2,13 @@
 {{ define "main" }}
   {{ $profile := site.Params.home.profile }}
   {{ $profileTitle := $profile.title | default (site.Params.app.title | default "FXTWink") }}
+  {{ $postAuthor := $profileTitle }}
+  {{ $customAuthor := strings.TrimSpace (.Params.author_custom | default "") }}
+  {{ if $customAuthor }}
+    {{ $postAuthor = $customAuthor }}
+  {{ else }}
+    {{ with .Params.author }}{{ $postAuthor = . }}{{ end }}
+  {{ end }}
   {{ $avatar := $profile.avatarURL | default (site.Params.app.svgFavicon | default "images/FXTwink-LOGO.svg") }}
   {{ $cats := .GetTerms "categories" }}
   {{ $tags := .GetTerms "tags" }}
@@ -23,7 +30,7 @@
             </div>
             <div class="post-hero-author">
               <img src="{{ $avatar | relURL }}" alt="" width="40" height="40">
-              <span>{{ $profileTitle }}</span>
+              <span>{{ $postAuthor }}</span>
             </div>
           </div>
         </div>
