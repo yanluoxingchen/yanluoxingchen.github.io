@@ -1,5 +1,5 @@
 # Pages CMS 配置
-# 只开放文章和导航页的编辑入口；首页、简历页和链接配置不在这里管理。
+# 文章、简历、作者名单和导航页可在后台编辑；首页和链接配置不在这里管理。
 
 media:
   input: static/images
@@ -127,3 +127,346 @@ content:
                 label: 链接地址
                 type: string
                 required: true
+
+  - name: resume
+    label: 简历
+    type: file
+    path: content/resume.md
+    operations: false
+    fields:
+      - name: title
+        label: 页面标题
+        type: string
+        required: true
+      - name: type
+        label: 页面类型（勿改）
+        type: string
+        hidden: true
+      - name: date
+        label: 日期
+        type: date
+        hidden: true
+      - name: basics
+        label: 基本信息
+        type: object
+        collapsible: true
+        fields:
+          - name: name
+            label: 姓名
+            type: string
+            required: true
+          - name: job_title
+            label: 职位
+            type: string
+            required: true
+          - name: age
+            label: 年龄
+            type: number
+            required: true
+            options:
+              min: 16
+              max: 100
+              step: 1
+          - name: education
+            label: 学历
+            type: string
+            required: true
+          - name: years_experience
+            label: 从业年限
+            type: number
+            options:
+              min: 0
+              max: 80
+              step: 1
+          - name: industry
+            label: 所属行业
+            type: string
+            required: true
+            description: 用于简介页标题下方，例如“3 年硬件从业经验”。
+      - name: summary
+        label: 个人简介
+        type: text
+        required: true
+        description: 显示在简历简介页的“个人简介”段落。
+      - name: contact
+        label: 联系方式
+        type: object
+        collapsible: true
+        fields:
+          - name: location
+            label: 所在地
+            type: string
+            description: 例如：山东 · 莱州。
+          - name: phone
+            label: 电话
+            type: string
+          - name: email
+            label: 邮箱
+            type: string
+          - name: website
+            label: 网站
+            type: string
+            description: 填写完整网址，以 https:// 开头；简介页会省略前缀显示。
+          - name: github
+            label: GitHub
+            type: string
+            description: 填写完整个人主页地址，以 https:// 开头。
+      - name: job_target
+        label: 求职意向
+        type: object
+        collapsible: true
+        fields:
+          - name: primary
+            label: 目标职位
+            type: string
+            required: true
+          - name: other_roles
+            label: 其他考虑职位
+            type: string
+            list: true
+            description: 每项一个职位，简介页会用斜杠分隔显示。
+          - name: city
+            label: 意向城市
+            type: string
+            required: true
+          - name: salary
+            label: 期望薪资
+            type: string
+            required: true
+      - name: skills
+        label: 专业技能
+        type: object
+        list:
+          collapsible: true
+        fields:
+          - name: name
+            label: 技能名称
+            type: string
+            required: true
+          - name: level
+            label: 熟练度（0–100）
+            type: number
+            required: true
+            options:
+              min: 0
+              max: 100
+              step: 1
+            description: 整数百分比，同时控制简介页进度条和详情页百分比。
+      - name: experiences
+        label: 工作经历
+        type: object
+        list:
+          collapsible: true
+        description: 建议按时间从新到旧排列。
+        fields:
+          - name: summary_title
+            label: 简介页标题
+            type: string
+            required: true
+            description: 只显示在简介页，一般写成“职位 · 公司”或经历名称。
+          - name: organization
+            label: 公司 / 机构
+            type: string
+            required: true
+            description: 显示在详情页的任职机构名称。
+          - name: role
+            label: 担任角色
+            type: string
+            required: true
+          - name: kind
+            label: 经历类型
+            type: string
+            required: true
+            description: 显示在详情页时间线卡片里，例如“企业任职”或“自由职业”。
+          - name: start
+            label: 开始时间
+            type: string
+            required: true
+            description: 按简介页样式填写，例如 2023.10。
+          - name: end
+            label: 结束时间
+            type: string
+            required: true
+            description: 在职可填“至今”。
+          - name: location
+            label: 城市
+            type: string
+            required: true
+          - name: highlights
+            label: 工作内容
+            type: string
+            list: true
+            description: 每项一条要点，简介页和详情页都会显示。
+          - name: tags
+            label: 关键词标签
+            type: string
+            list: true
+            description: 只显示在详情页工作经历卡片底部，可留空；每项一个关键词。
+      - name: projects
+        label: 项目经历
+        type: object
+        list:
+          collapsible: true
+        fields:
+          - name: name
+            label: 项目名称
+            type: string
+            required: true
+          - name: summary
+            label: 简介页描述
+            type: text
+            required: true
+            description: 显示在简历简介页的项目经历段落。
+          - name: category
+            label: 详情页分组
+            type: string
+            required: true
+            description: 显示在详情页的每个项目上方，例如“全流程参与”或“产品与销售”。
+          - name: subtitle
+            label: 详情页副标题
+            type: string
+            required: true
+          - name: detail_lede
+            label: 详情页导语
+            type: text
+            required: true
+            description: 支持用 **文字** 标记加粗；** 会作为格式标记，不会直接显示。
+          - name: stages
+            label: 阶段流程
+            type: string
+            list: true
+            description: 详情页的阶段卡片，按执行顺序填写；没有阶段流程的项目可留空。
+          - name: scope
+            label: 工作事项
+            type: string
+            list: true
+            description: 详情页的分项清单，每项一件工作；没有时可以留空。
+      - name: abilities
+        label: 能力构成（专业能力详情）
+        type: object
+        list:
+          collapsible: true
+        fields:
+          - name: title
+            label: 能力名称
+            type: string
+            required: true
+          - name: description
+            label: 能力说明
+            type: text
+            required: true
+      - name: evidence
+        label: 经历对照（专业能力详情）
+        type: object
+        list:
+          collapsible: true
+        fields:
+          - name: label
+            label: 能力或经历名称
+            type: string
+            required: true
+          - name: text
+            label: 对应说明
+            type: text
+            required: true
+      - name: education
+        label: 教育背景
+        type: object
+        list:
+          collapsible: true
+        fields:
+          - name: category
+            label: 分类
+            type: string
+            required: true
+            description: 例如“学历教育”或“专业培训”，同时显示在详情页小标题。
+          - name: title
+            label: 学历 / 培训名称
+            type: string
+            required: true
+          - name: school
+            label: 学校
+            type: string
+            description: 学校名称；专业培训类可留空。
+          - name: duration
+            label: 培训时长
+            type: string
+            description: 例如“3 个月”，只用于培训类；学历教育可留空。
+          - name: start
+            label: 开始时间
+            type: string
+            required: true
+            description: 例如 2018.09。
+          - name: end
+            label: 结束时间
+            type: string
+            required: true
+            description: 例如 2021.07。
+          - name: location
+            label: 城市
+            type: string
+            required: true
+          - name: province
+            label: 省份
+            type: string
+            description: 例如“山东”，显示在详情页学校下方；培训类可留空。
+          - name: description
+            label: 经历说明
+            type: text
+            required: true
+          - name: tags
+            label: 学习内容标签
+            type: string
+            list: true
+            description: 只显示在详情页教育背景卡片底部，可留空；每项一个关键词。
+      - name: honors
+        label: 荣誉证书
+        type: object
+        list:
+          collapsible: true
+        fields:
+          - name: year
+            label: 年份
+            type: string
+            required: true
+            description: 例如 2019。
+          - name: title
+            label: 荣誉名称
+            type: string
+            required: true
+            description: 显示在荣誉详情页。
+          - name: summary_lines
+            label: 简介页排版文字（可选）
+            type: string
+            list: true
+            description: 这里的每项文字在简介页单独占一行且不自动折行。修改上面的年份或名称后，请同步修改这里；留空则自动使用“年份 + 名称”。
+          - name: kind
+            label: 荣誉类型
+            type: string
+            required: true
+            description: 显示在详情页荣誉卡片右侧，例如“竞赛奖项”或“人才称号”。
+      - name: leads
+        label: 详情页导语
+        type: object
+        collapsible: true
+        fields:
+          - name: experience
+            label: 工作经历页导语
+            type: text
+            required: true
+          - name: projects
+            label: 项目经历页导语
+            type: text
+            required: true
+          - name: skills
+            label: 专业能力页导语
+            type: text
+            required: true
+          - name: education
+            label: 教育背景页导语
+            type: text
+            required: true
+          - name: honors
+            label: 荣誉证书页导语
+            type: text
+            required: true
