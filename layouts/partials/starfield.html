@@ -29,14 +29,7 @@
   var rafId = null;
   var finishTimer = null;
 
-  var STAR_COLORS = [
-    [255, 255, 255],   // 纯白（多数）
-    [255, 255, 255],
-    [255, 255, 255],
-    [168, 200, 255],   // 淡蓝
-    [255, 217, 160],   // 暖黄
-    [255, 179, 186]    // 淡粉（少量）
-  ];
+  var STAR_RGB = '255,255,255';   // 所有星星统一纯白，仅以透明度区分明暗
 
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -61,8 +54,8 @@
   function makeStar() {
     // 以屏幕中心为原点的 3D 坐标
     return resetStar({
-      r: 0.8 + Math.random() * 1.5,            // 基础半径
-      color: STAR_COLORS[(Math.random() * STAR_COLORS.length) | 0],
+      // 基础半径：多数是小星，少量是大星，拉开画面中的尺寸层次
+      r: 0.65 + Math.pow(Math.random(), 2.2) * 2.8,
       phase: Math.random() * Math.PI * 2,      // 闪烁相位
       freq: 0.8 + Math.random() * 2.4,         // 闪烁频率（周期约 2.4s ~ 7.6s）
       oMin: 0.1 + Math.random() * 0.2,         // 最低透明度
@@ -132,14 +125,13 @@
       /* 出生淡入 */
       alpha *= clamp01((t - s.born) / 0.6);
 
-      var c = s.color;
       var size = s.r * cur.k * 2.4;
       if (size < 0.7) size = 0.7;
-      if (size > 3.2) size = 3.2;
+      if (size > 5.2) size = 5.2;
 
       if (streakFactor > 0.06) {
         /* 拖尾：从上一位置画到当前位置 */
-        ctx.strokeStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (alpha * streakFactor).toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(' + STAR_RGB + ',' + (alpha * streakFactor).toFixed(3) + ')';
         ctx.lineWidth = size;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -149,7 +141,7 @@
       }
 
       /* 星点本体 */
-      ctx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha.toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(' + STAR_RGB + ',' + alpha.toFixed(3) + ')';
       ctx.beginPath();
       ctx.arc(cur.x, cur.y, size, 0, Math.PI * 2);
       ctx.fill();
