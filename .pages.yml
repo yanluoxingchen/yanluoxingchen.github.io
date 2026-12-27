@@ -159,14 +159,11 @@ content:
             label: 职位
             type: string
             required: true
-          - name: age
-            label: 年龄
-            type: number
+          - name: birth_date
+            label: 出生日期
+            type: date
             required: true
-            options:
-              min: 16
-              max: 100
-              step: 1
+            description: 年龄会根据出生日期自动计算，并在每次打开简历时按当天日期更新。
           - name: education
             label: 学历
             type: string

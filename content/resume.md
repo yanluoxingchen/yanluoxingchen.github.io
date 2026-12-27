@@ -7,7 +7,7 @@ date: '2026-07-18'
 basics:
   name: '王择雨'
   job_title: '硬件工程师'
-  age: 27
+  birth_date: '1999-08-18'
   education: '大专'
   years_experience: 3
   industry: '硬件'

@@ -648,6 +648,12 @@
 <body>
 {{- $resume := .Params -}}
 {{- $basics := $resume.basics -}}
+{{- $birthDate := time.AsTime $basics.birth_date -}}
+{{- $today := now -}}
+{{- $age := sub $today.Year $birthDate.Year -}}
+{{- if or (lt $today.Month $birthDate.Month) (and (eq $today.Month $birthDate.Month) (lt $today.Day $birthDate.Day)) -}}
+  {{- $age = sub $age 1 -}}
+{{- end -}}
 {{- $contact := $resume.contact -}}
 {{- $cnNums := slice "零" "一" "二" "三" "四" "五" "六" "七" "八" "九" "十" -}}
 {{- $experienceCount := len $resume.experiences -}}
@@ -731,7 +737,7 @@
   <header class="identity">
     <h1 class="name">{{ $basics.name }}</h1>
     <p class="role">{{ $basics.job_title }}</p>
-    <p class="identity-meta">{{ $basics.age }} 岁 · {{ $basics.education }} · {{ $basics.years_experience }} 年{{ $basics.industry }}从业经验</p>
+    <p class="identity-meta"><time class="identity-age" datetime="{{ $basics.birth_date }}">{{ $age }} 岁</time> · {{ $basics.education }} · {{ $basics.years_experience }} 年{{ $basics.industry }}从业经验</p>
   </header>
 
   <aside class="side" aria-label="个人信息、技能与荣誉">

@@ -3,6 +3,28 @@
   "use strict";
 
   const body = document.body;
+  const ageLabel = document.querySelector("time.identity-age");
+
+  /* Recalculate the displayed age from the stored birthday on every visit. */
+  function updateAge() {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ageLabel?.getAttribute("datetime") || "");
+    if (!match) return;
+
+    const birthYear = Number(match[1]);
+    const birthMonth = Number(match[2]);
+    const birthDay = Number(match[3]);
+    const today = new Date();
+    let age = today.getFullYear() - birthYear;
+    const birthdayPending =
+      today.getMonth() + 1 < birthMonth ||
+      (today.getMonth() + 1 === birthMonth && today.getDate() < birthDay);
+
+    if (birthdayPending) age -= 1;
+    if (age >= 0) ageLabel.textContent = `${age} 岁`;
+  }
+
+  updateAge();
+
   const views = Array.from(document.querySelectorAll(".view[data-view]"));
   const viewsByName = new Map(views.map((view) => [view.dataset.view, view]));
   const navLinks = Array.from(document.querySelectorAll(".resume-nav [data-view-target]"));
