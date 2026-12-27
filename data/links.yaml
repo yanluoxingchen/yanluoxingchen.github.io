@@ -20,9 +20,9 @@ projects:
     url: https://www.yuque.com/wangzeyu-broa0/ukl2lk
     icon: ⚙️
     tile: "#e8f4fd"
-  - name: 所思所想
+  - name: 灵感抽屉
     url: /posts/
-    icon: 🧠
+    icon: 💡
     tile: "#fff3e0"
 tools: []      # 预留：常用工具
 websites: []   # 预留：常用网站
