@@ -37,8 +37,8 @@ locale = 'zh-CN'
 
 在 `hugo.toml` 的 `[params.tona]` 中配置（当前值按 `tona-geek/shadcn` 的 `window.opts` 移植）：
 
-- **封面文字**：`site.GetPage "/"` 的 `.Title`（`content/_index.md` 的 `title`）；为空时用 `params.tona.brand`。`tona.js` 的 `initHyperText()` 负责逐字点阵悬停动画。
-- **头像**：`params.tona.avatar`，回退到 `params.home.profile.avatarURL`、`params.app.svgFavicon`。当前为 `/images/tona-avatar.png`。
+- **封面文字**：优先 `params.tona.cover_title`（当前为 `FXTWink`）；未设置时回退到 `site.GetPage "/"` 的 `.Title`（`content/_index.md` 的 `title`），再为空时用 `params.tona.brand`。`tona.js` 的 `initHyperText()` 负责逐字点阵悬停动画。
+- **头像**：`params.tona.avatar`，回退到 `params.home.profile.avatarURL`、`params.app.svgFavicon`。当前为 FXTWink 的 `/images/FXTwink-LOGO.svg`。
 - **名字**：`params.home.profile.title`，回退到 `params.app.title`。
 - **短句**：`params.tona.taglines`（字符串数组），`params.tona.taglineInterval` 为毫秒；只有一条时静态显示。只有轮播句需要运行时切换，其余内容都是服务端输出。
 - **关于我**：`params.tona.bio`（字符串数组，每项一条；当前是纯文本列表）。不再读取简历页的 bio。
@@ -96,7 +96,7 @@ themes/tona-static/
    └─ vendor/aplayer/           APlayer 1.10.1 与 MIT LICENSE
 ```
 
-站点根目录还保存：`static/images/tona-avatar.png`（头像）、`static/images/music/`（封面）、`static/audio/`（两首 96 kbps 音频，`.mp3` 后缀由 GitHub Pages 正确识别 MIME，因此不需要博客园时期改 `.js` 后缀和 blob 兜底）。
+站点根目录还保存：`static/images/music/`（封面）、`static/audio/`（两首 96 kbps 音频，`.mp3` 后缀由 GitHub Pages 正确识别 MIME，因此不需要博客园时期改 `.js` 后缀和 blob 兜底）。
 
 ## 定制
 

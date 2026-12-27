@@ -20,8 +20,9 @@ summaryLength = 70
   # Tona Static 主题（视觉语言来自 https://github.com/guangzan/tona）
   [params.tona]
     brand = 'FXTWink'
+    cover_title = 'FXTWink'
     description = 'FXTWink 的个人博客：记录硬件设计、调试笔记与生活杂谈。'
-    avatar = '/images/tona-avatar.png'
+    avatar = '/images/FXTwink-LOGO.svg'
     taglines = ['用良知驾驭我们之所学，而不因所学蒙蔽了良知']
     bio = [
       '硬件工程师，调电路、画板子、调固件。',
@@ -126,7 +127,7 @@ summaryLength = 70
 [params.home]
   [params.home.profile]
     enable = true
-    avatarURL = "/images/tona-avatar.png"
+    avatarURL = "/images/FXTwink-LOGO.svg"
     title = "FXTWink"
     subtitle = "繁星闪耀，代码生花"
     typeit = true

@@ -1,11 +1,12 @@
 {{ define "title" }}博客 - {{ site.Title }}{{ end }}
 {{ define "main" }}
-  {{ $home := site.GetPage "/" }}
-  {{ $coverTitle := "" }}
-  {{ with $home }}{{ $coverTitle = .Title }}{{ end }}
-  {{ if not $coverTitle }}{{ $coverTitle = site.Params.tona.brand | default "FXTWink" }}{{ end }}
   {{ $profile := site.Params.home.profile }}
   {{ $tona := site.Params.tona }}
+  {{ $coverTitle := $tona.cover_title }}
+  {{ if not $coverTitle }}
+    {{ with site.GetPage "/" }}{{ $coverTitle = .Title }}{{ end }}
+  {{ end }}
+  {{ if not $coverTitle }}{{ $coverTitle = $tona.brand | default "FXTWink" }}{{ end }}
   {{ $profileTitle := $profile.title | default (site.Params.app.title | default "FXTWink") }}
   {{ $avatar := $tona.avatar | default $profile.avatarURL | default (site.Params.app.svgFavicon | default "images/FXTwink-LOGO.svg") }}
   {{ $fallbackTagline := slice ($profile.subtitle | default "繁星闪耀，代码生花") }}
